@@ -781,6 +781,82 @@ input.td-add:focus{border-bottom-style:solid}
 .day.hi .ev-tag{background:rgba(255,255,255,.25)}
 @media (max-width:980px){ .yl-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .yl-edit{grid-template-columns:1fr 1fr} .yl-edit b,.yl-edit .row,.yl-edit label:nth-of-type(3){grid-column:1/-1} .wp-days{grid-template-columns:repeat(2,minmax(0,1fr))} .mp-body,.bk-list{columns:1} .pl-strip{flex-direction:column; gap:6px} .pl-strip .lbl{width:auto} .day .ev-tag{font-size:0; padding:0; background:none; display:inline} .day .ev-tag::before{content:"📌"; font-size:10px} }
 @media (max-width:600px){ .yl-grid{grid-template-columns:1fr} .wp-days{grid-template-columns:1fr} .wp-day{min-height:0} .mp-row{grid-template-columns:44px minmax(0,1fr)} }
+
+/* ---------- 월간 타임블록 ---------- */
+.tb-goal{border:0; border-bottom:1.5px solid var(--text); background:transparent; font-size:14px; padding:6px 2px; min-width:min(300px,100%); flex:1; color:var(--text); border-radius:0}
+.tb-goal::placeholder{color:var(--muted)}
+.tb-tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px}
+.tb-pen{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); border-radius:10px; padding:7px 11px; font-size:12px; font-weight:600; color:var(--text); cursor:pointer}
+.tb-pen[aria-pressed=true]{border-color:var(--text); box-shadow:inset 0 0 0 1px var(--text)}
+.tb-pen .sw,.tb-leg .sw{width:14px; height:14px; border-radius:4px; background:var(--c, var(--soft)); border:1px solid rgba(0,0,0,.1); display:inline-block; flex:none}
+.tb-pen .sw[data-col]{cursor:pointer} .tb-pen .sw[data-col]:hover{box-shadow:0 0 0 2px var(--line)}
+.tb-pen .sw.br{background:transparent; border:0; width:auto; font-size:11px; font-weight:800; letter-spacing:-1px}
+.tb-leg{display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); margin-left:auto}
+.tb-leg .sw.do{background:linear-gradient(90deg,#ef6461 0 33%,#4fc27a 33% 66%,#3aa9e0 66%); border:0}
+.tb-leg .sw.hatch{background-image:repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 5px); border-color:var(--line)}
+.tb-leg .sw+.sw{margin-left:8px}
+#tbColorInp{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+.tb-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -8px; padding:0 8px}
+.tb-body{position:relative; --tb-row:26px}
+.tb-grid{min-width:880px}
+.tb-axis,.tb-r{display:grid; grid-template-columns:50px minmax(0,1fr) 70px 180px; gap:0 10px; align-items:center}
+.tb-axis{height:22px; font-size:10px; color:var(--muted); margin-bottom:3px}
+.tb-axis .ax{position:relative; height:100%; border-left:1px solid transparent}
+.tb-axis .ax span{position:absolute; bottom:2px; padding-left:3px; line-height:1}
+.tb-axis .ax span.mid{font-weight:800; color:var(--text)}
+.tb-axis .axm,.tb-axis .axk{font-size:10px; padding-bottom:3px; align-self:end}
+.tb-axis .axd{position:sticky; left:0; background:var(--card); z-index:5; height:100%}
+.tb-half+.tb-half{margin-top:18px; padding-top:10px; border-top:2px solid var(--text)}
+.tb-rows{position:relative}
+.tb-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.tb-r{height:var(--tb-row)}
+.tb-r.today .tb-tl{background-color:var(--hour-bg)}
+.tb-r.fut > :not(.tb-meta){opacity:.45} .tb-r.fut .tb-min{opacity:.45}
+.tb-d{display:flex; align-items:baseline; gap:4px; height:100%; background:var(--card); border:0; padding:0 2px; font-size:12px; color:var(--text); text-align:left; cursor:pointer; position:sticky; left:0; z-index:5; border-radius:0}
+.tb-d b{min-width:22px; text-align:center; font-weight:700; line-height:18px; border-radius:6px}
+.tb-d small{font-size:10px; color:var(--muted)}
+.tb-r.wk .tb-d b,.tb-r.wk .tb-d small{color:var(--danger)}
+.tb-r.today .tb-d b{background:var(--text); color:var(--bg)}
+.tb-d:hover b{text-decoration:underline}
+.tb-tl{position:relative; isolation:isolate; z-index:1; height:100%; border-left:1px solid var(--grid-line); border-bottom:1px solid var(--grid-line); background-image:linear-gradient(to right, var(--grid-line) 1px, transparent 1px); background-size:calc(100% / 24) 100%; overflow:hidden; cursor:default}
+.tb-body.painting .tb-tl{touch-action:none; cursor:crosshair}
+.tb-body.painting .tb-r.fut .tb-tl{cursor:not-allowed}
+.tb-tl::before,.tb-tl::after{content:""; position:absolute; top:0; bottom:0; width:1px; background:var(--muted); opacity:.5; pointer-events:none; z-index:1}
+.tb-tl::before{left:calc(100% / 3)} .tb-tl::after{left:calc(100% / 24 * 20)}
+.tb-b{position:absolute; top:3px; bottom:3px; border-radius:3px; background:var(--c); pointer-events:auto}
+.tb-b.lay{opacity:.9}
+.tb-b.do{top:5px; bottom:5px; box-shadow:0 0 0 1px var(--card); z-index:2; cursor:pointer}
+.tb-b.fx{top:1px; bottom:1px; border-radius:0; background:transparent; background-image:repeating-linear-gradient(135deg, var(--soft) 0 3px, transparent 3px 7px); color:var(--muted); font-size:9px; line-height:24px; padding-left:3px; overflow:hidden; white-space:nowrap; font-style:normal}
+.tb-prev{position:absolute; top:2px; bottom:2px; background:var(--c, var(--text)); opacity:.45; border-radius:3px; pointer-events:none; z-index:4}
+.tb-prev.erase{background:var(--danger)} .tb-prev.text{background:var(--text); opacity:.18}
+.tb-lab{position:absolute; top:1px; bottom:1px; display:flex; align-items:center; justify-content:space-between; gap:2px; font-size:10px; font-weight:700; color:var(--text); background:transparent; border:0; padding:0; cursor:pointer; overflow:hidden; white-space:nowrap; z-index:3; border-radius:0}
+.tb-lab .br{font-weight:800; flex:none; line-height:1} .tb-lab .tx{flex:1; min-width:0; overflow:hidden; text-overflow:clip; text-align:center}
+.tb-lab.tiny .tx{display:none}
+.tb-lab:hover{background:rgba(127,127,127,.12)}
+.tb-mood{position:relative; isolation:isolate; z-index:1; height:100%; border:0; background:transparent; padding:0; cursor:pointer; border-radius:0}
+.tb-mood s{position:absolute; top:7px; bottom:7px; width:1px; background:var(--grid-line); transform:translateX(-.5px)}
+.tb-mood i{position:absolute; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:var(--danger); z-index:1}
+.tb-mood:hover s{background:var(--muted)}
+.tb-meta{display:flex; align-items:center; gap:6px; min-width:0; height:100%}
+.tb-min{font-size:10px; color:var(--muted); width:34px; flex:none; text-align:right; font-variant-numeric:tabular-nums}
+.tb-memo{flex:1; min-width:0; border:0; border-bottom:1px dashed var(--line); background:transparent; font-size:11px; padding:3px 2px; color:var(--text); border-radius:0}
+.tb-memo:focus{border-bottom:1px solid var(--text); outline:0}
+.tb-review{margin:14px 0 2px; border:1px solid var(--line); border-radius:14px; padding:16px 18px; background:var(--input)}
+.tb-rv-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px}
+.tb-rv-head b{font-size:13px}
+.tb-rv-kpis{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:11px; color:var(--muted); margin-bottom:10px}
+.tb-rv-kpis b{color:var(--text); font-weight:700}
+.tb-rv-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.tb-rv-grid label{display:block; font-size:11px; font-weight:700}
+.tb-rv-grid textarea{min-height:72px; margin-top:6px; font-size:13px; padding:10px 12px; background:var(--card)}
+.tb-lpop{position:absolute; z-index:30; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; box-shadow:0 10px 30px rgba(0,0,0,.14); width:290px; display:flex; flex-direction:column; gap:8px}
+.tb-lpop[hidden]{display:none}
+.tb-lpop input{background:var(--input); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:13px; color:var(--text); font:inherit; font-size:13px}
+.tb-lpop input[type=time]{flex:1; min-width:0}
+.tb-lpop .row{width:100%}
+.tb-kpis3{grid-template-columns:repeat(4,1fr)}
+@media (max-width:980px){ .tb-rv-grid{grid-template-columns:1fr} .tb-leg{margin-left:0; width:100%} .tb-kpis3{grid-template-columns:1fr 1fr} }
+@media (max-width:640px){ .tb-axis,.tb-r{grid-template-columns:44px minmax(0,1fr) 60px 140px} .tb-grid{min-width:820px} }
 </style>
 </head>
 <body>
@@ -805,6 +881,10 @@ input.td-add:focus{border-bottom-style:solid}
       <button data-go="month">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>
         월간 기록
+      </button>
+      <button data-go="tblock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18"/><path d="M7 12.2h5M12 17.6h6M9 6.8h7" stroke-width="2.6" stroke-linecap="round" opacity=".55"/></svg>
+        타임블록
       </button>
       <button data-go="fixed">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 4v17M15 4v17"/></svg>
@@ -866,7 +946,7 @@ input.td-add:focus{border-bottom-style:solid}
         <button data-go="week" aria-pressed="false">주간</button>
         <button data-go="month" aria-pressed="false">월간</button>
       </div>
-      <select class="more-sel" id="moreSel" aria-label="다른 화면"><option value="">더보기…</option><option value="fixed">고정 시간표</option><option value="future">퓨처셀프 맵</option><option value="habits">습관 트래커</option><option value="yearlog">연간 로그</option><option value="mandala">만다라트</option><option value="bucket">버킷리스트</option><option value="mplan">월간 계획</option><option value="wplan">주간 계획</option><option value="print">인쇄용 양식</option><option value="import">사진으로 옮겨 적기</option></select>
+      <select class="more-sel" id="moreSel" aria-label="다른 화면"><option value="">더보기…</option><option value="tblock">타임블록</option><option value="fixed">고정 시간표</option><option value="future">퓨처셀프 맵</option><option value="habits">습관 트래커</option><option value="yearlog">연간 로그</option><option value="mandala">만다라트</option><option value="bucket">버킷리스트</option><option value="mplan">월간 계획</option><option value="wplan">주간 계획</option><option value="print">인쇄용 양식</option><option value="import">사진으로 옮겨 적기</option></select>
       <button class="ghost" id="themeBtn">어두운 화면</button>
     </header>
 
@@ -1293,6 +1373,41 @@ input.td-add:focus{border-bottom-style:solid}
         </section>
       </div>
 
+      <!-- ================= 월간 타임블록 ================= -->
+      <div class="view" id="view-tblock">
+        <section class="card">
+          <div class="m-head">
+            <div class="m-title"><span id="tbTitle"></span></div>
+            <input class="tb-goal" id="tbGoal" type="text" maxlength="80" placeholder="○ 이번 달 한 가지 (예: 주말 OUTPUT 늘리기)" aria-label="이번 달 목표 메모">
+            <div class="m-nav"><button class="iconbtn" id="tbPrev" aria-label="이전 달">←</button><button class="chip" id="tbToday">이번 달</button><button class="iconbtn" id="tbNext" aria-label="다음 달">→</button></div>
+          </div>
+          <div class="tb-tools" id="tbTools" role="group" aria-label="펜">
+            <button type="button" class="tb-pen" data-pen="none" aria-pressed="true">☝ 보기·이동</button>
+            <button type="button" class="tb-pen" data-pen="sleep" title="한 번 더 누르면 색 바꾸기"><i class="sw" data-col="sleep"></i>수면</button>
+            <button type="button" class="tb-pen" data-pen="waste" title="한 번 더 누르면 색 바꾸기"><i class="sw" data-col="waste"></i>낭비</button>
+            <button type="button" class="tb-pen" data-pen="free" title="한 번 더 누르면 색 바꾸기"><i class="sw" data-col="free"></i>휴식·개인</button>
+            <button type="button" class="tb-pen" data-pen="text"><i class="sw br">[ ]</i>글자</button>
+            <button type="button" class="tb-pen" data-pen="erase">⌫ 지우개</button>
+            <button type="button" class="chip" id="tbColReset" hidden style="padding:6px 10px;font-size:11px">색 초기화</button>
+            <span class="tb-leg"><i class="sw do"></i>플래너 Do (자동)<i class="sw hatch"></i>고정 시간표</span>
+            <input type="color" id="tbColorInp" tabindex="-1" aria-hidden="true">
+          </div>
+          <div class="hint" style="margin-bottom:14px">펜을 고르고 칸을 드래그하면 칠해져요 (한 번 누르면 30분) · 플래너에서 칠한 Do와 [ 글자 ]는 자동으로 들어와요 · 매시간이 아니라 활동이 바뀔 때 기억나는 만큼, 30분~1시간 정밀도면 충분해요 · 날짜를 누르면 그 날 플래너로</div>
+          <div class="tb-body" id="tbBody"></div>
+          <span id="tbPopHome" hidden><div class="tb-lpop" id="tbLpop" hidden role="dialog" aria-label="글자 라벨">
+            <div class="row" style="gap:6px"><input type="time" id="tbLs" step="600" aria-label="시작 시각"><span class="hint">~</span><input type="time" id="tbLe" step="600" aria-label="끝 시각"></div>
+            <input type="text" id="tbLt" maxlength="20" placeholder="[ 병원 ] 처럼 들어갈 글자" aria-label="글자">
+            <div class="row" style="justify-content:space-between"><button type="button" class="chip" id="tbLdel" style="padding:6px 10px;font-size:11px;color:var(--danger)">지우기</button><span class="row"><button type="button" class="chip" id="tbLcancel" style="padding:6px 10px;font-size:11px">취소</button><button type="button" class="btn sm" id="tbLsave">넣기</button></span></div>
+          </div></span>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>이번 달 합계</h2><span class="hint">공부는 플래너 Do 기준 · 수면·낭비·휴식은 여기서 칠한 것 기준 (낭비에는 NOT TO DO 색도 포함)</span></div>
+          <div class="kpis" id="tbKpis"></div>
+          <div class="kpis tb-kpis3" id="tbSleep"></div>
+          <div class="hint">영상 속 방법: 가장 고치고 싶은 항목(예: 멍하니 보는 유튜브)에 가장 눈에 띄는 색을 쓰고, 인생이 흐트러졌다 싶을 때 2주만 해 봐도 충분해요. 하루 이틀 빠져도 괜찮아요.</div>
+        </section>
+      </div>
+
       <!-- ================= 인쇄용 양식 ================= -->
       <div class="view" id="view-print">
         <section class="card">
@@ -1499,7 +1614,7 @@ input.td-add:focus{border-bottom-style:solid}
   const HISTORY_MAX = 100;
   // 저장소별로 '지금 상태 읽기 / 되돌려 쓰기 / 다시 그리기'
   const STORES = {
-    day:    {get:() => clone(data), set:v => { data = v; clearTimeout(saveTimer); saveTimer = null; persist(); }, render:() => { renderBoxes(); renderGrid(); renderReport(); renderPark(); }},
+    day:    {get:() => clone(data), set:v => { data = v; clearTimeout(saveTimer); saveTimer = null; persist(); }, render:() => { renderBoxes(); renderGrid(); renderReport(); renderPark(); if(currentView() === 'tblock') renderTblock(); }},
     future: {get:() => clone(future), set:v => { future = normalizeFuture(v); saveFuture(); }, render:() => { const v = currentView(); if(v === 'future') renderFuture(); else if(v === 'habits') renderHabits(); }},
     // 아래 셋은 '어느 달/주'인지가 있는 저장소: ref(되돌리는 항목)가 있으면 그 달/주를 읽고, 되돌릴 때 커서도 그리로 옮긴다
     habits: {get:ref => { const y = ref ? ref.y : habitCursor.getFullYear(), m = ref ? ref.m : habitCursor.getMonth(); return {custom:clone(customHabits), y, m, log:loadHlog(y, m)}; }, set:v => { customHabits = normHabits(v.custom); saveCustomHabits(); saveHlog(v.y, v.m, clone(v.log)); habitCursor = new Date(v.y, v.m, 1); }, render:() => { if(currentView() === 'habits') renderHabits(); }},
@@ -1513,6 +1628,7 @@ input.td-add:focus{border-bottom-style:solid}
     yearlog:{get:ref => { const y = ref ? ref.y : ylogYear; return {y, v:clone(loadYlog(y))}; }, set:v => { saveYlog(v.y, normEvents(v.v)); ylogYear = v.y; ylEdit = null; }, render:() => { const cv = currentView(); if(cv === 'yearlog') renderYlog(); else if(cv === 'month') renderMonth(); else if(cv === 'mplan') renderMplan(); else if(cv === 'wplan') renderWplan(); renderDayEvents(); }},
     mplan:  {get:ref => { const k = ref ? ref.k : mpKey(); return {k, v:clone(loadMplan(k))}; }, set:v => { saveMplan(v.k, v.v); const [y, m] = v.k.split('-').map(Number); mplanCursor = new Date(y, m-1, 1); }, render:() => { if(currentView() === 'mplan') renderMplan(); }},
     wplan:  {get:ref => { const k = ref ? ref.k : wpKey(); return {k, v:clone(loadWplan(k))}; }, set:v => { saveWplan(v.k, v.v); wplanCursor = mondayOf(fromIso(v.k)); }, render:() => { if(currentView() === 'wplan') renderWplan(); }},
+    tblock: {get:ref => { const k = ref ? ref.k : tbKey(); return {k, v:clone(loadTb(k))}; }, set:v => { saveTb(v.k, v.v); const [y, m] = v.k.split('-').map(Number); tbCursor = new Date(y, m-1, 1); }, render:() => { if(currentView() === 'tblock') renderTblock(); }},
   };
   function pushHistoryFor(store, snap = STORES[store].get()){
     typingEl = null;   // 타이핑 사이에 다른 동작이 끼면 다음 글자는 새 단계로
@@ -1532,7 +1648,7 @@ input.td-add:focus{border-bottom-style:solid}
     updateHistoryBtns();
   }
   function updateHistoryBtns(){}
-  const STORE_NAMES = {day:'플래너', future:'퓨처셀프 맵', habits:'습관 트래커', fixed:'고정 시간표', week:'주간 회고', month:'월말 회고', ddays:'D-day', titles:'제목', mandala:'만다라트', bucket:'버킷리스트', yearlog:'연간 로그', mplan:'월간 계획', wplan:'주간 계획'};
+  const STORE_NAMES = {day:'플래너', future:'퓨처셀프 맵', habits:'습관 트래커', fixed:'고정 시간표', week:'주간 회고', month:'월말 회고', ddays:'D-day', titles:'제목', mandala:'만다라트', bucket:'버킷리스트', yearlog:'연간 로그', mplan:'월간 계획', wplan:'주간 계획', tblock:'타임블록'};
   function applyEntry(e){ typingEl = null; const S = STORES[e.store]; S.set(clone(e.snap)); S.render(); updateHistoryBtns(); }
   function applySnapshot(snap){ applyEntry({store:'day', snap}); }
   function undo(){
@@ -1550,7 +1666,7 @@ input.td-add:focus{border-bottom-style:solid}
   let typingEl = null;   // (pushHistoryFor보다 앞에 선언되어야 함: 함수는 나중에 호출되므로 문제 없음)
   function storeOfField(el){
     if(!el || !el.matches) return null;
-    if(el.id === 'restoreText' || el.id === 'parkIn' || el.id === 'hNew' || el.id === 'fxCustom' || el.classList.contains('hren') || el.closest('.ledit, .tpop, .cpop, #ylEdit') || el.id === 'bkNew' || el.classList.contains('td-add')) return null;
+    if(el.id === 'restoreText' || el.id === 'parkIn' || el.id === 'hNew' || el.id === 'fxCustom' || el.classList.contains('hren') || el.closest('.ledit, .tpop, .cpop, #ylEdit, .tb-lpop') || el.classList.contains('tb-memo') || el.id === 'bkNew' || el.classList.contains('td-add')) return null;
     if(el.matches('#ddPanel input[type=text]')) return 'ddays';
     if(el.matches('.hero [contenteditable]')) return 'titles';
     if(el.matches('#view-plan input[type=text], #view-plan textarea')) return 'day';
@@ -1561,6 +1677,7 @@ input.td-add:focus{border-bottom-style:solid}
     if(el.matches('#view-future input')) return 'future';
     if(el.matches('#view-week textarea, #view-week input[type=text]')) return 'week';
     if(el.matches('#view-month textarea')) return 'month';
+    if(el.matches('#view-tblock textarea, #view-tblock .tb-goal')) return 'tblock';
     return null;
   }
   const isDataField = el => !!storeOfField(el);
@@ -1623,6 +1740,7 @@ input.td-add:focus{border-bottom-style:solid}
     plan:   {eyebrow:'오늘의 방향',         title:'중요한 것을 먼저.',   btn:'✎ 회고 쓰기',  href:'#feedback'},
     week:   {eyebrow:'한 주를 돌아보는 시간', title:'이번 주의 리듬.',     btn:'오늘 플래너로', href:'#plan'},
     month:  {eyebrow:'한 달을 돌아보는 시간', title:'쌓인 시간이 보여요.', btn:'오늘 플래너로', href:'#plan'},
+    tblock: {eyebrow:'한 달의 시간을 한 장에',  title:'내 하루의 무늬.',      btn:'오늘 플래너로', href:'#plan'},
     fixed:  {eyebrow:'매주 반복되는 시간',   title:'먼저 막아두기.',      btn:'오늘 플래너로', href:'#plan'},
     future: {eyebrow:'1년 뒤의 나에게서 거꾸로', title:'어떤 사람으로 존재할까.', btn:'습관 트래커로', href:'#habits'},
     habits: {eyebrow:'매일 ✕ 하나씩',         title:'작은 반복이 나를 만든다.', btn:'오늘 플래너로', href:'#plan'},
@@ -1661,10 +1779,11 @@ input.td-add:focus{border-bottom-style:solid}
     const V = VIEWS[view];
     applyTitles(view);
     $('#heroBtn').textContent = V.btn; $('#heroBtn').setAttribute('href', V.href);
-    const ms = $('#moreSel'); if(ms) ms.value = ['fixed','future','habits','print','import','yearlog','mandala','bucket','mplan','wplan'].includes(view) ? view : '';
+    const ms = $('#moreSel'); if(ms) ms.value = ['tblock','fixed','future','habits','print','import','yearlog','mandala','bucket','mplan','wplan'].includes(view) ? view : '';
     if(view === 'plan') requestAnimationFrame(() => { if(typeof applyFixedToGrid === 'function'){ applyFixedToGrid(); updateBadge(); } if(typeof renderLabels === 'function') renderLabels(); });
     else if(view === 'week') renderWeek();
     else if(view === 'month') renderMonth();
+    else if(view === 'tblock') renderTblock();
     else if(view === 'print') renderPrint();
     else if(view === 'import') renderImport();
     else if(view === 'fixed') renderFixed();
@@ -1689,7 +1808,7 @@ input.td-add:focus{border-bottom-style:solid}
   function applyNavOrder(){
     let saved = null; try{ saved = JSON.parse(localStorage.getItem(NAV_KEY)); }catch(e){}
     if(!saved) return;
-    ['navMain', 'navGoal', 'navHand'].forEach(id => { const nav = $('#'+id); const order = saved[id]; if(!Array.isArray(order)) return; const btns = {}; $$('button[data-go]', nav).forEach(b => btns[b.dataset.go] = b); order.forEach(k => { if(btns[k]) nav.appendChild(btns[k]); }); });
+    ['navMain', 'navGoal', 'navHand'].forEach(id => { const nav = $('#'+id); const order = saved[id]; if(!Array.isArray(order)) return; const btns = {}; $$('button[data-go]', nav).forEach(b => btns[b.dataset.go] = b); const final = order.filter(k => btns[k]); Object.keys(btns).filter(k => !final.includes(k)).sort((a, b) => NAV_ALL.indexOf(a) - NAV_ALL.indexOf(b)).forEach(k => { const prev = NAV_ALL.slice(0, NAV_ALL.indexOf(k)).reverse().find(q => final.includes(q)); final.splice(prev ? final.indexOf(prev) + 1 : 0, 0, k); }); final.forEach(k => nav.appendChild(btns[k])); });
     navHidden = new Set(Array.isArray(saved.hidden) ? saved.hidden.filter(k => VIEWS[k]) : []); applyNavHidden();
   }
   let navHidden = new Set();
@@ -1699,7 +1818,7 @@ input.td-add:focus{border-bottom-style:solid}
       const opts = $$('option', ms).filter(o => o.value); opts.sort((a, b) => NAV_ALL.indexOf(a.value) - NAV_ALL.indexOf(b.value)).forEach(o => { if(navHidden.has(o.value)) og.appendChild(o); else ms.insertBefore(o, og); }); og.hidden = !og.children.length; }
     ['navGoal', 'navHand'].forEach(id => { const nav = $('#'+id); const label = nav.previousElementSibling; const anyVisible = $$('button[data-go]', nav).some(b => !b.hidden); nav.hidden = !anyVisible; if(label && label.classList.contains('nav-label')) label.hidden = !anyVisible; });   // '나의 공간' 라벨은 편집 버튼이 있어 항상 보인다
   }
-  const NAV_ALL = ['plan', 'week', 'month', 'fixed', 'future', 'habits', 'yearlog', 'mandala', 'bucket', 'mplan', 'wplan', 'print', 'import'];
+  const NAV_ALL = ['plan', 'week', 'month', 'tblock', 'fixed', 'future', 'habits', 'yearlog', 'mandala', 'bucket', 'mplan', 'wplan', 'print', 'import'];
   function saveNavOrder(){ const o = {hidden:[...navHidden]}; ['navMain', 'navGoal', 'navHand'].forEach(id => o[id] = $$('button[data-go]', $('#'+id)).map(b => b.dataset.go)); try{ localStorage.setItem(NAV_KEY, JSON.stringify(o)); }catch(e){} }
   function toggleNavHidden(k){ if(navHidden.has(k)) navHidden.delete(k); else navHidden.add(k); saveNavOrder(); applyNavHidden(); toast(navHidden.has(k) ? '숨겼어요 · 편집에서 ↩로 되돌릴 수 있어요' : '다시 보여요'); }
   function moveNav(btn, dir){ const sib = dir < 0 ? btn.previousElementSibling : btn.nextElementSibling; if(!sib) return; if(dir < 0) btn.parentNode.insertBefore(btn, sib); else btn.parentNode.insertBefore(sib, btn); saveNavOrder(); }
@@ -3754,8 +3873,274 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   $('#wpPrev').onclick = () => { wplanCursor.setDate(wplanCursor.getDate()-7); renderWplan(); }; $('#wpNext').onclick = () => { wplanCursor.setDate(wplanCursor.getDate()+7); renderWplan(); }; $('#wpThis').onclick = () => { wplanCursor = mondayOf(fromIso(todayIso)); renderWplan(); };
   $('#wpMonth').onclick = () => { mplanCursor = new Date(wplanCursor.getFullYear(), wplanCursor.getMonth(), 1); show('mplan'); };
   // 백업에 넣을 계획 데이터
-  function planBackup(){ const coll = (prefix, re) => { const o = {}; Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => { const id = k.slice(prefix.length); if(re.test(id)){ try{ o[id] = JSON.parse(localStorage.getItem(k)); }catch(e){} } }); return o; }; return {mandala:coll(MAND_PREFIX, /^\d{4}$/), yearlog:coll(YLOG_PREFIX, /^\d{4}$/), mplan:coll(MPLAN_PREFIX, /^\d{4}-\d{2}$/), wplan:coll(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/), bucket}; }
-  function planRestore(P){ if(!P || typeof P !== 'object') return; const put = (prefix, re, obj, norm, empty) => { if(!obj || typeof obj !== 'object') return; Object.entries(obj).forEach(([id, v]) => { if(re.test(id)){ const n = norm(v); writeJ(prefix + id, n, empty(n)); } }); }; put(MAND_PREFIX, /^\d{4}$/, P.mandala, normMand, mandEmpty); mand = null; put(YLOG_PREFIX, /^\d{4}$/, P.yearlog, normEvents, v => !v.length); put(MPLAN_PREFIX, /^\d{4}-\d{2}$/, P.mplan, normMplan, mplanEmpty); put(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/, P.wplan, normWplan, wplanEmpty); if(Array.isArray(P.bucket)){ normBucket(P.bucket).forEach(x => { if(!bucket.some(y => y.text.trim() === x.text.trim())) bucket.push(x); }); saveBucket(); } }
+  function planBackup(){ const coll = (prefix, re) => { const o = {}; Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => { const id = k.slice(prefix.length); if(re.test(id)){ try{ o[id] = JSON.parse(localStorage.getItem(k)); }catch(e){} } }); return o; }; return {mandala:coll(MAND_PREFIX, /^\d{4}$/), yearlog:coll(YLOG_PREFIX, /^\d{4}$/), mplan:coll(MPLAN_PREFIX, /^\d{4}-\d{2}$/), wplan:coll(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/), tblock:coll(TB_PREFIX, /^\d{4}-\d{2}$/), tbset, bucket}; }
+  function planRestore(P){ if(!P || typeof P !== 'object') return; const put = (prefix, re, obj, norm, empty) => { if(!obj || typeof obj !== 'object') return; Object.entries(obj).forEach(([id, v]) => { if(re.test(id)){ const n = norm(v); writeJ(prefix + id, n, empty(n)); } }); }; put(MAND_PREFIX, /^\d{4}$/, P.mandala, normMand, mandEmpty); mand = null; put(YLOG_PREFIX, /^\d{4}$/, P.yearlog, normEvents, v => !v.length); put(MPLAN_PREFIX, /^\d{4}-\d{2}$/, P.mplan, normMplan, mplanEmpty); put(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/, P.wplan, normWplan, wplanEmpty); put(TB_PREFIX, /^\d{4}-\d{2}$/, P.tblock, normTb, tbEmpty); if(P.tbset && typeof P.tbset === 'object'){ tbset = normTbset(P.tbset); saveTbset(); } if(Array.isArray(P.bucket)){ normBucket(P.bucket).forEach(x => { if(!bucket.some(y => y.text.trim() === x.text.trim())) bucket.push(x); }); saveBucket(); } }
+
+
+  // ---------- 월간 타임블록 (Time Block) ----------
+  // 행 = 플래너의 하루(04:00 → 다음날 04:00), 열 = 24시간. 플래너 Do·고정 시간표·[ 글자 ]는 자동으로, 수면·낭비·휴식은 여기서 칠한다.
+  const TB_PREFIX = 'dailyReport.tblock:', TB_SET_KEY = 'dailyReport.tbset';
+  const TB_LAYERS = ['sleep', 'waste', 'free'];
+  const TB_NAMES = {sleep:'수면', waste:'낭비', free:'휴식·개인', text:'글자', erase:'지우개', none:'보기'};
+  const TB_DEF = {sleep:'#9a9a9a', waste:'#f3e04a', free:'#a6c8ee'};
+  function normTbset(v){ const o = {colors:{}}; const c = v && v.colors && typeof v.colors === 'object' ? v.colors : {}; TB_LAYERS.forEach(l => { o.colors[l] = /^#[0-9a-f]{6}$/i.test(String(c[l] || '')) ? String(c[l]).toLowerCase() : TB_DEF[l]; }); return o; }
+  let tbset = normTbset(readJ(TB_SET_KEY, null));
+  function saveTbset(){ writeJ(TB_SET_KEY, tbset, TB_LAYERS.every(l => tbset.colors[l] === TB_DEF[l])); }
+  const tbColor = l => tbset.colors[l];
+  function tbNormRanges(a){
+    if(!Array.isArray(a)) return [];
+    const r = a.map(x => Array.isArray(x) ? [Math.round(+x[0]/10)*10, Math.round(+x[1]/10)*10] : null)
+      .filter(x => x && isFinite(x[0]) && isFinite(x[1]))
+      .map(([s, e]) => [Math.max(0, Math.min(DAY_MIN, s)), Math.max(0, Math.min(DAY_MIN, e))])
+      .filter(([s, e]) => e > s).sort((p, q) => p[0] - q[0]);
+    const out = []; r.forEach(([s, e]) => { const L = out[out.length-1]; if(L && s <= L[1]) L[1] = Math.max(L[1], e); else out.push([s, e]); }); return out;
+  }
+  function tbSub(a, s, e){ const out = []; (a || []).forEach(([x, y]) => { if(y <= s || x >= e){ out.push([x, y]); return; } if(x < s) out.push([x, s]); if(y > e) out.push([e, y]); }); return out; }
+  const tbRv = v => ({good:String(v?.good || '').slice(0, 1000), bad:String(v?.bad || '').slice(0, 1000), next:String(v?.next || '').slice(0, 1000)});
+  function normTb(v){
+    const o = {goal:'', days:{}, review:{h1:tbRv(), h2:tbRv()}};
+    if(!v || typeof v !== 'object') return o;
+    o.goal = String(v.goal || '').slice(0, 80);
+    if(v.days && typeof v.days === 'object') Object.entries(v.days).forEach(([k, d]) => { if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !d || typeof d !== 'object') return; const x = {}; TB_LAYERS.forEach(l => { const r = tbNormRanges(d[l]); if(r.length) x[l] = r; }); if(Object.keys(x).length) o.days[k] = x; });
+    if(v.review && typeof v.review === 'object'){ o.review.h1 = tbRv(v.review.h1); o.review.h2 = tbRv(v.review.h2); }
+    return o;
+  }
+  const tbRvEmpty = r => !r.good.trim() && !r.bad.trim() && !r.next.trim();
+  const tbEmpty = v => !v.goal.trim() && !Object.keys(v.days).length && tbRvEmpty(v.review.h1) && tbRvEmpty(v.review.h2);
+  const loadTb = k => normTb(readJ(TB_PREFIX + k, null));
+  const saveTb = (k, v) => { v = normTb(v); writeJ(TB_PREFIX + k, v, tbEmpty(v)); };
+  let tbCursor = (() => { const d = fromIso(todayIso); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+  const tbKey = () => monthKeyOf(tbCursor);
+  let tbPen = 'none', tbDrag = null, tbLabelEdit = null;
+  const tbPct = m => (m / DAY_MIN * 100).toFixed(3) + '%';
+  const tbPctW = (s, e) => (Math.max(0, e - s) / DAY_MIN * 100).toFixed(3) + '%';
+  const tbShort = min => min >= 60 ? `${Math.floor(min/60)}:${pad(min%60)}` : `${min}분`;
+  function tbParseTime(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if(!m) return null; const h = +m[1], mm = +m[2]; if(h > 23 || mm > 59) return null; return ((h*60 + mm) - 240 + DAY_MIN) % DAY_MIN; }
+  // 그 날의 플래너 기록 읽기/쓰기 (오늘이면 메모리의 data를 그대로 쓴다)
+  function tbRec(key){ return key === current ? data : (hasRecord(key) ? load(key) : null); }
+  function tbRevert(key, had, fn){ if(!had && key !== current){ try{ localStorage.removeItem(PREFIX + key); }catch(e){} } else tbDayWrite(key, fn); }
+  const tbHad = key => key === current || hasRecord(key);
+  function tbDayWrite(key, fn){
+    if(key === current){ fn(data); clearTimeout(saveTimer); saveTimer = null; persist(); renderReport(); if(typeof renderLabels === 'function') renderLabels(); renderCard(); }
+    else { const r = load(key); fn(r); saveRec(key, r); }
+  }
+  function tbDoRuns(rec){
+    const runs = []; if(!rec || !rec.timeline) return runs;
+    for(let k = 0; k < TOTAL; k++){
+      const v = rec.timeline[HOURS[Math.floor(k/SLOTS)]]?.do?.[k % SLOTS]; const id = idOf(v); if(!id) continue;
+      const a = typeof v === 'string' ? 0 : Math.max(0, Math.min(1, +v.a || 0)), b = typeof v === 'string' ? 1 : Math.max(a, Math.min(1, +v.b || 0));
+      if(b <= a) continue;
+      const s = k*SLOT_MIN + a*SLOT_MIN, e = k*SLOT_MIN + b*SLOT_MIN;
+      const L = runs[runs.length-1];
+      if(L && L.id === id && Math.abs(L.e - s) < 0.01) L.e = e; else runs.push({id, s, e});
+    }
+    return runs;
+  }
+  function tbRecColor(rec, id){
+    if(id.startsWith('nottodo-')) return tbColor('waste');
+    if(rec.colors?.[id]) return rec.colors[id];
+    const [key, i] = splitId(id); const text = (rec.lists?.[key]?.[i]?.text || '').trim();
+    if(text && globalColors[text]) return globalColors[text];
+    return defaultColor(id);
+  }
+  function tbRecLabel(rec, id){ const [key, i] = splitId(id); const l = LISTS.find(x => x.key === key); return (rec.lists?.[key]?.[i]?.text || '').trim() || (l ? `${l.en} ${i+1}` : ''); }
+  function tbDayStats(key, rec, extra){
+    let study = 0, waste = 0;
+    tbDoRuns(rec).forEach(r => { if(r.id.startsWith('nottodo-')) waste += r.e - r.s; else study += r.e - r.s; });
+    const sum = l => (extra?.[l] || []).reduce((a, [s, e]) => a + (e - s), 0);
+    return {study:Math.round(study), waste:Math.round(waste) + sum('waste'), sleep:sum('sleep'), free:sum('free'), fixed:fixedMinutes(key, rec)};
+  }
+  // 수면 블록에서 기상·취침 읽기 (04:00 기준 분): 기상 = 정오 전에 시작한 첫 블록의 끝, 취침 = 19시 이후 시작한 마지막 블록의 시작
+  function tbSleepEdges(ranges){ if(!ranges || !ranges.length) return {}; const first = ranges.find(r => r[0] < 480); const last = [...ranges].reverse().find(r => r[0] >= 900); return {wake:first ? first[1] : null, bed:last ? last[0] : null}; }
+  function tbAxisHtml(){ return `<div class="tb-axis"><div class="axd"></div><div class="ax">${HOURS.map((h, i) => `<span class="${h === 12 || h === 0 ? 'mid' : ''}" style="left:${(i/24*100).toFixed(3)}%">${h}</span>`).join('')}</div><div class="axm">기분 1→5</div><div class="axk">공부 · 한 줄</div></div>`; }
+  function tbRowHtml(x, y, m){
+    const {d, key, rec, extra, st, fut} = x; const dow = new Date(y, m, d).getDay();
+    const cls = ['tb-r', key === todayIso ? 'today' : '', (dow === 0 || dow === 6) ? 'wk' : '', fut ? 'fut' : ''].filter(Boolean).join(' ');
+    const sat = rec ? (+rec.stats?.satisfaction || 0) : 0;
+    let blocks = '';
+    const fx = fixedSlotsFor(key, rec); if(fx) fixedRuns(fx).forEach(r => { blocks += `<i class="tb-b fx" style="left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(r.label)} ${minToTime(r.s)}~${minToTime(r.e)} · 고정 시간표">${(r.e - r.s) >= 50 ? escapeHtml(r.label) : ''}</i>`; });
+    TB_LAYERS.forEach(l => (extra?.[l] || []).forEach(([s, e]) => { blocks += `<i class="tb-b lay" style="--c:${tbColor(l)};left:${tbPct(s)};width:${tbPctW(s, e)}" title="${TB_NAMES[l]} ${minToTime(s)}~${minToTime(e)}"></i>`; }));
+    if(rec) tbDoRuns(rec).forEach(r => { blocks += `<i class="tb-b do" style="--c:${tbRecColor(rec, r.id)};left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(tbRecLabel(rec, r.id))} ${minToTime(r.s)}~${minToTime(r.e)}${r.id.startsWith('nottodo-') ? ' · NOT TO DO' : ''} · 누르면 플래너로"></i>`; });
+    if(rec && Array.isArray(rec.labels)) rec.labels.forEach((L, i) => { if(L.side !== 'do') return; blocks += `<button type="button" class="tb-lab${(L.e - L.s) < 50 ? ' tiny' : ''}" data-i="${i}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}" title="[ ${escapeHtml(L.text)} ] ${minToTime(L.s)}~${minToTime(L.e)} · 누르면 수정"><span class="br">[</span><span class="tx">${escapeHtml(L.text)}</span><span class="br">]</span></button>`; });
+    const ticks = [0, 1, 2, 3, 4].map(i => `<s style="left:${10 + i*20}%"></s>`).join('');
+    return `<div class="${cls}" data-date="${key}">
+      <button type="button" class="tb-d" data-date="${key}" title="${m+1}월 ${d}일 플래너 열기" aria-label="${m+1}월 ${d}일 ${DOW[dow]}요일 플래너 열기"><b>${d}</b><small>${DOW[dow]}</small></button>
+      <div class="tb-tl" data-date="${key}">${blocks}</div>
+      <button type="button" class="tb-mood" data-date="${key}" data-sat="${sat}" title="${sat ? `만족도 ${sat}` : '만족도 없음'} · 누른 자리로 바꾸기" aria-label="${m+1}월 ${d}일 만족도 ${sat || '없음'}">${ticks}${sat ? `<i style="left:${10 + (sat-1)*20}%"></i>` : ''}</button>
+      <div class="tb-meta"><span class="tb-min" title="공부 ${fmt(st.study)}">${st.study ? tbShort(st.study) : ''}</span><input type="text" class="tb-memo" data-date="${key}" maxlength="120" value="${escapeHtml(rec?.diary || '')}" placeholder="한 줄" aria-label="${m+1}월 ${d}일 한 줄 일기"></div>
+    </div>`;
+  }
+  function tbReviewHtml(h, rows, tb){
+    const past = rows.filter(x => !x.fut); const recd = past.filter(x => x.st.study > 0);
+    const study = past.reduce((a, x) => a + x.st.study, 0), waste = past.reduce((a, x) => a + x.st.waste, 0);
+    const sl = past.filter(x => x.st.sleep); const sleepAvg = sl.length ? Math.round(sl.reduce((a, x) => a + x.st.sleep, 0) / sl.length) : 0;
+    const sats = past.map(x => +x.rec?.stats?.satisfaction || 0).filter(Boolean); const satAvg = sats.length ? (sats.reduce((a, b) => a + b, 0) / sats.length).toFixed(1) : '-';
+    const r = tb.review[h.id];
+    const Q = [['good', '잘한 것', '예) 운동을 시작했다 · 새벽 2시 넘어 잔 날이 줄었다'], ['bad', '아쉬운 것', '예) 병원 가는 날은 공부를 못 했다'], ['next', '다음 2주에 해볼 것', '예) 자기 전 30분 유튜브 대신 독서']];
+    return `<div class="tb-review" data-h="${h.id}"><div class="tb-rv-head"><b>${h.from}일 ~ ${h.to}일 돌아보기</b><span class="hint">2주에 한 번, 한 줄씩이면 충분해요</span></div>
+      <div class="tb-rv-kpis"><span>공부 <b>${fmt(study)}</b></span><span>수면 평균 <b>${sleepAvg ? fmt(sleepAvg) : '-'}</b></span><span>낭비 <b>${fmt(waste)}</b></span><span>만족도 평균 <b>${satAvg}</b></span><span>Do 칠한 날 <b>${recd.length}/${past.length}</b></span></div>
+      <div class="tb-rv-grid">${Q.map(([f, lbl, ph]) => `<label>${lbl}<textarea data-h="${h.id}" data-f="${f}" maxlength="1000" placeholder="${ph}">${escapeHtml(r[f])}</textarea></label>`).join('')}</div></div>`;
+  }
+  function tbDrawMood(half){
+    const svg = half.querySelector('.tb-svg'), rowsEl = half.querySelector('.tb-rows'); if(!svg || !rowsEl) return;
+    const hr = rowsEl.getBoundingClientRect(); if(!hr.width) return;
+    const pts = [];
+    $$('.tb-r', half).forEach(r => { const md = r.querySelector('.tb-mood'); const sat = +md.dataset.sat || 0; if(!sat) return; const mr = md.getBoundingClientRect(); pts.push(`${(mr.left - hr.left + mr.width * (0.1 + (sat-1)*0.2)).toFixed(1)},${(mr.top - hr.top + mr.height/2).toFixed(1)}`); });
+    svg.setAttribute('viewBox', `0 0 ${hr.width} ${hr.height}`);
+    svg.innerHTML = pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-linejoin="round" opacity=".8"/>` : '';
+  }
+  const tbKpi = (t, v, sub) => `<div class="kpi"><small>${t}</small><b>${v}</b><i>${sub}</i></div>`;
+  function tbRenderTotals(days){
+    const past = days.filter(x => !x.fut); const sum = f => past.reduce((a, x) => a + x.st[f], 0);
+    const study = sum('study'), waste = sum('waste'), free = sum('free'), fixedT = sum('fixed');
+    const sl = past.filter(x => x.st.sleep); const sleepAvg = sl.length ? Math.round(sl.reduce((a, x) => a + x.st.sleep, 0) / sl.length) : 0;
+    const recDays = past.filter(x => x.st.study > 0).length;
+    $('#tbKpis').innerHTML = tbKpi('공부', fmt(study), recDays ? `기록한 ${recDays}일 · 하루 ${fmt(Math.round(study/recDays/10)*10)}` : '플래너 Do에 칠한 시간')
+      + tbKpi('수면 평균', sleepAvg ? fmt(sleepAvg) : '-', sl.length ? `${sl.length}일 칠함` : '수면 펜으로 칠해 보세요')
+      + tbKpi('낭비', fmt(waste), past.length ? `지난 ${past.length}일 평균 ${fmt(Math.round(waste/past.length))} · NOT TO DO 포함` : '')
+      + tbKpi('휴식·개인', fmt(free), free ? `지난 ${past.length}일 평균 ${fmt(Math.round(free/past.length))}` : '휴식·개인 펜으로 칠한 시간');
+    const edges = past.map(x => tbSleepEdges(x.extra?.sleep));
+    const beds = edges.map(e => e.bed).filter(v => v != null), wakes = edges.map(e => e.wake).filter(v => v != null);
+    const avg = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
+    const sd = a => { if(a.length < 3) return null; const mu = avg(a); return Math.sqrt(a.reduce((p, q) => p + (q - mu) ** 2, 0) / a.length); };
+    const ab = avg(beds), aw = avg(wakes), sb = sd(beds);
+    const judge = sb == null ? '취침을 3일 이상 칠하면 보여요' : sb <= 30 ? '규칙적이에요' : sb <= 60 ? '조금 들쭉날쭉해요' : '많이 들쭉날쭉해요 · 취침 시각부터 맞춰 봐요';
+    $('#tbSleep').innerHTML = tbKpi('평균 취침', ab != null ? minToTime(Math.round(ab/10)*10) : '-', beds.length ? `${beds.length}일 기준` : '19시 이후 시작한 수면 블록의 시작')
+      + tbKpi('평균 기상', aw != null ? minToTime(Math.round(aw/10)*10) : '-', wakes.length ? `${wakes.length}일 기준` : '정오 전 수면 블록의 끝')
+      + tbKpi('취침 규칙성', sb != null ? `±${Math.round(sb)}분` : '-', judge)
+      + tbKpi('고정 시간표', fmt(fixedT), past.length ? `주간 시간표 기준 · 지난 ${past.length}일` : '');
+  }
+  function renderTblock(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; persist(); }
+    tbCloseLabel(); tbDrag = null;
+    const ae0 = document.activeElement; if(ae0 && ae0.classList && ae0.classList.contains('tb-memo')) ae0.blur();   // 메모는 먼저 확정
+    const ae = document.activeElement, bodyEl = $('#tbBody');
+    const keep = ae && bodyEl.contains(ae) && ae.dataset && ae.dataset.date ? {cls:['tb-mood', 'tb-d', 'tb-memo'].find(c => ae.classList.contains(c)), date:ae.dataset.date} : null;
+    const y = tbCursor.getFullYear(), m = tbCursor.getMonth(), k = tbKey(); const dim = new Date(y, m+1, 0).getDate();
+    const tb = loadTb(k);
+    $('#tbTitle').textContent = `${y}년 ${m+1}월 TIME BLOCK`;
+    const g = $('#tbGoal'); if(g.value !== tb.goal) g.value = tb.goal;
+    g.oninput = () => { const t = loadTb(tbKey()); t.goal = g.value.slice(0, 80); saveTb(tbKey(), t); };
+    $$('#tbTools .tb-pen').forEach(b => b.setAttribute('aria-pressed', b.dataset.pen === tbPen));
+    $$('#tbTools .sw[data-col]').forEach(sw => sw.style.setProperty('--c', tbColor(sw.dataset.col)));
+    $('#tbColReset').hidden = TB_LAYERS.every(l => tbColor(l) === TB_DEF[l]);
+    const body = $('#tbBody'), sl = ($('.tb-scroll', body) || {scrollLeft:0}).scrollLeft;
+    body.classList.toggle('painting', tbPen !== 'none');
+    const days = []; for(let d = 1; d <= dim; d++){ const key = iso(new Date(y, m, d)); const rec = tbRec(key); const extra = tb.days[key]; days.push({d, key, rec, extra, st:tbDayStats(key, rec, extra), fut:key > todayIso}); }
+    const halves = [{id:'h1', from:1, to:Math.min(15, dim)}, {id:'h2', from:16, to:dim}].filter(h => h.to >= h.from);
+    body.innerHTML = halves.map(h => { const rows = days.filter(x => x.d >= h.from && x.d <= h.to); return `<div class="tb-half" data-h="${h.id}"><div class="tb-scroll"><div class="tb-grid">${tbAxisHtml()}<div class="tb-rows">${rows.map(x => tbRowHtml(x, y, m)).join('')}<svg class="tb-svg" aria-hidden="true"></svg></div></div></div>${tbReviewHtml(h, rows, tb)}</div>`; }).join('');
+    $$('.tb-review textarea', body).forEach(t => { t.oninput = () => { const x = loadTb(k); x.review[t.dataset.h][t.dataset.f] = t.value.slice(0, 1000); saveTb(k, x); }; });
+    const scs = $$('.tb-scroll', body); scs.forEach(sc => { sc.scrollLeft = sl; sc.addEventListener('scroll', () => scs.forEach(o => { if(o !== sc && o.scrollLeft !== sc.scrollLeft) o.scrollLeft = sc.scrollLeft; }), {passive:true}); });
+    $$('.tb-half', body).forEach(tbDrawMood);
+    tbRenderTotals(days);
+    if(keep && keep.cls){ const el = body.querySelector(`.${keep.cls}[data-date="${keep.date}"]`); if(el) el.focus({preventScroll:true}); }
+  }
+  let tbResizeT; window.addEventListener('resize', () => { if(currentView() !== 'tblock') return; clearTimeout(tbResizeT); tbResizeT = setTimeout(() => $$('#tbBody .tb-half').forEach(tbDrawMood), 120); });
+  $('#tbPrev').onclick = () => { tbCursor = new Date(tbCursor.getFullYear(), tbCursor.getMonth()-1, 1); renderTblock(); };
+  $('#tbNext').onclick = () => { tbCursor = new Date(tbCursor.getFullYear(), tbCursor.getMonth()+1, 1); renderTblock(); };
+  $('#tbToday').onclick = () => { const d = fromIso(todayIso); tbCursor = new Date(d.getFullYear(), d.getMonth(), 1); renderTblock(); };
+  // 펜·색
+  $('#tbTools').addEventListener('click', e => {
+    const sw = e.target.closest('.sw[data-col]'); const b = e.target.closest('.tb-pen');
+    if(b && !sw && b.dataset.pen === tbPen && TB_LAYERS.includes(tbPen)){ const inp = $('#tbColorInp'); inp.dataset.col = tbPen; inp.value = tbColor(tbPen); inp.click(); return; }
+    if(b){ tbPen = b.dataset.pen; $$('#tbTools .tb-pen').forEach(x => x.setAttribute('aria-pressed', x.dataset.pen === tbPen)); $('#tbBody').classList.toggle('painting', tbPen !== 'none'); tbCloseLabel(); if(tbPen !== 'none' && tbPen !== 'text') toast(`${TB_NAMES[tbPen]} 펜 · 칸을 드래그해 칠해요`); else if(tbPen === 'text') toast('글자 펜 · 시간대를 드래그하면 [ 글자 ]를 넣어요'); }
+    if(sw){ const inp = $('#tbColorInp'); inp.dataset.col = sw.dataset.col; inp.value = tbColor(sw.dataset.col); inp.click(); }
+  });
+  $('#tbColorInp').addEventListener('change', e => { const col = e.target.dataset.col; if(!TB_LAYERS.includes(col)) return; tbset.colors[col] = e.target.value.toLowerCase(); saveTbset(); renderTblock(); toast(`${TB_NAMES[col]} 색을 바꿨어요`); });
+  $('#tbColReset').onclick = () => { tbset = normTbset(null); saveTbset(); renderTblock(); toast('기본 색으로 돌아왔어요'); };
+  // 칠하기 (드래그)
+  const tbMinAt = (tl, x) => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(DAY_MIN, Math.round((x - r.left) / r.width * DAY_MIN / 10) * 10)); };
+  const tbRawAt = (tl, x) => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(DAY_MIN - 1, (x - r.left) / r.width * DAY_MIN)); };
+  function tbDragPaint(){ if(!tbDrag) return; const s = Math.min(tbDrag.m0, tbDrag.m1), e = Math.max(tbDrag.m0, tbDrag.m1); tbDrag.prev.style.left = tbPct(s); tbDrag.prev.style.width = tbPctW(s, Math.max(e, s + 10)); }
+  $('#tbBody').addEventListener('pointerdown', e => {
+    const tl = e.target.closest('.tb-tl'); if(!tl || tbPen === 'none') return;
+    if(e.target.closest('.tb-lab')) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    const key = tl.dataset.date; if(key > todayIso){ toast('아직 오지 않은 날이에요'); return; }
+    const ae = document.activeElement; if(ae && ae.classList && ae.classList.contains('tb-memo')) ae.blur();   // 쓰던 메모 먼저 저장
+    e.preventDefault();
+    const prev = document.createElement('i'); prev.className = 'tb-prev ' + tbPen; if(TB_LAYERS.includes(tbPen)) prev.style.setProperty('--c', tbColor(tbPen));
+    tbDrag = {tl, key, m0:tbMinAt(tl, e.clientX), m1:tbMinAt(tl, e.clientX), raw0:tbRawAt(tl, e.clientX), prev, id:e.pointerId, moved:false};
+    tl.appendChild(prev); tbDragPaint();
+    try{ tl.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  $('#tbBody').addEventListener('pointermove', e => { if(!tbDrag || e.pointerId !== tbDrag.id) return; const m = tbMinAt(tbDrag.tl, e.clientX); if(m !== tbDrag.m1) tbDrag.moved = true; tbDrag.m1 = m; tbDragPaint(); });
+  function tbEndDrag(e){
+    if(!tbDrag || e.pointerId !== tbDrag.id) return;
+    const D = tbDrag; tbDrag = null; D.prev.remove();
+    if(e.type === 'pointercancel') return;
+    let s = Math.min(D.m0, D.m1), e1 = Math.max(D.m0, D.m1);
+    if(e1 - s < 10){ s = Math.floor(D.raw0 / 30) * 30; e1 = Math.min(DAY_MIN, s + 30); }   // 한 번 누르면 30분 칸
+    if(tbPen === 'text'){ tbOpenLabel(D.key, null, s, e1, D.tl.closest('.tb-r'), e.clientX); return; }
+    const k = tbKey(); pushHistoryFor('tblock');
+    const tb = loadTb(k); const d = tb.days[D.key] || {};
+    if(tbPen === 'erase') TB_LAYERS.forEach(l => { if(d[l]) d[l] = tbSub(d[l], s, e1); });
+    else { TB_LAYERS.forEach(l => { if(l !== tbPen && d[l]) d[l] = tbSub(d[l], s, e1); }); d[tbPen] = tbNormRanges([...(d[tbPen] || []), [s, e1]]); }
+    tb.days[D.key] = d; saveTb(k, tb); dropHistoryIfSame(); renderTblock();
+  }
+  $('#tbBody').addEventListener('pointerup', tbEndDrag);
+  $('#tbBody').addEventListener('pointercancel', tbEndDrag);
+  // 누르기: 날짜 → 플래너, 기분 칸 → 만족도, Do 블록 → 플래너, 라벨 → 수정
+  $('#tbBody').addEventListener('click', e => {
+    const lab = e.target.closest('.tb-lab');
+    if(lab){ const key = lab.closest('.tb-tl').dataset.date, i = +lab.dataset.i; if(tbPen === 'erase') tbWriteLabel(key, i, null); else tbOpenLabel(key, i, 0, 0, lab.closest('.tb-r'), e.clientX); return; }
+    const md = e.target.closest('.tb-mood');
+    if(md){
+      const key = md.dataset.date; if(key > todayIso){ toast('아직 오지 않은 날이에요'); return; }
+      const cur = +md.dataset.sat || 0; let sat;
+      if(e.detail === 0 || !e.clientX) sat = (cur + 1) % 6;   // 키보드: 1→…→5→없음
+      else { const r = md.getBoundingClientRect(); sat = Math.max(1, Math.min(5, Math.round(((e.clientX - r.left) / r.width - 0.1) / 0.2) + 1)); if(sat === cur) sat = 0; }
+      const old = cur, had = tbHad(key);
+      pushHistoryWith(() => tbRevert(key, had, x => { x.stats.satisfaction = old; }), 'tblock');
+      tbDayWrite(key, x => { x.stats.satisfaction = sat; }); renderTblock();
+      toast(sat ? `만족도 ${sat}` : '만족도를 지웠어요'); return;
+    }
+    const db = e.target.closest('.tb-d'); if(db){ gotoDay(db.dataset.date); return; }
+    const blk = e.target.closest('.tb-b.do'); if(blk && tbPen === 'none'){ gotoDay(blk.closest('.tb-tl').dataset.date); }
+  });
+  // 한 줄 일기 (그 날 기록의 diary에 바로 저장)
+  $('#tbBody').addEventListener('change', e => {
+    const inp = e.target.closest('.tb-memo'); if(!inp) return;
+    const key = inp.dataset.date; const v = inp.value.trim().slice(0, 120); const rec = tbRec(key); const old = rec ? (rec.diary || '') : '';
+    if(v === old.trim()) return;
+    const had = tbHad(key);
+    pushHistoryWith(() => tbRevert(key, had, x => { x.diary = old; }), 'tblock');
+    tbDayWrite(key, x => { x.diary = v; }); toast('저장되었습니다');
+  });
+  $('#tbBody').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.classList.contains('tb-memo')){ e.preventDefault(); e.target.blur(); } });
+  // [ 글자 ] 라벨 (플래너 Do 쪽 라벨과 같은 저장소)
+  function tbOpenLabel(key, idx, s, e, anchor, clientX){
+    const pop = $('#tbLpop'), body = $('#tbBody'); if(!anchor) return;
+    const rec = tbRec(key); const L = idx != null ? rec?.labels?.[idx] : null;
+    if(idx != null && !L){ tbCloseLabel(); renderTblock(); return; }
+    body.appendChild(pop);
+    tbLabelEdit = {key, idx, opener:idx != null ? anchor.querySelector(`.tb-lab[data-i="${idx}"]`) : anchor.querySelector('.tb-d')};
+    $('#tbLs').value = minToTime(L ? L.s : s); $('#tbLe').value = minToTime(L ? L.e : e); $('#tbLt').value = L ? L.text : ''; $('#tbLdel').hidden = !L;
+    pop.hidden = false;
+    const br = body.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+    pop.style.top = `${ar.bottom - br.top + 6}px`;
+    pop.style.left = `${Math.max(0, Math.min(br.width - pop.offsetWidth, (clientX || ar.left) - br.left - 140))}px`;
+    setTimeout(() => $('#tbLt').focus(), 0);
+  }
+  function tbCloseLabel(){ const pop = $('#tbLpop'); if(!pop) return; const wasIn = pop.contains(document.activeElement); const op = tbLabelEdit && tbLabelEdit.opener; pop.hidden = true; tbLabelEdit = null; if(pop.parentNode !== $('#tbPopHome')) $('#tbPopHome').appendChild(pop); if(wasIn && op && document.contains(op)) op.focus({preventScroll:true}); }
+  function tbWriteLabel(key, idx, L){
+    const rec = tbRec(key); const old = clone(rec?.labels || []); const had = tbHad(key);
+    pushHistoryWith(() => tbRevert(key, had, r => { r.labels = clone(old); }), 'tblock');
+    tbDayWrite(key, r => { r.labels = Array.isArray(r.labels) ? r.labels : []; if(idx != null){ if(L) r.labels[idx] = L; else r.labels.splice(idx, 1); } else if(L) r.labels.push(L); });
+    tbCloseLabel(); renderTblock(); toast(L ? `[ ${L.text} ] 넣었어요` : '글자를 지웠어요');
+  }
+  $('#tbLsave').onclick = () => {
+    if(!tbLabelEdit) return; const {key, idx} = tbLabelEdit;
+    const text = $('#tbLt').value.trim().slice(0, 20); let s = tbParseTime($('#tbLs').value), e = tbParseTime($('#tbLe').value);
+    if(s == null || e == null){ toast('시간을 확인해 주세요'); return; }
+    if(e === 0) e = DAY_MIN; if(e <= s){ toast('끝 시각이 시작보다 빨라요'); return; }
+    if(!text){ if(idx == null){ tbCloseLabel(); return; } tbWriteLabel(key, idx, null); return; }
+    tbWriteLabel(key, idx, {side:'do', s, e, text});
+  };
+  $('#tbLdel').onclick = () => { if(tbLabelEdit && tbLabelEdit.idx != null) tbWriteLabel(tbLabelEdit.key, tbLabelEdit.idx, null); };
+  $('#tbLcancel').onclick = () => tbCloseLabel();
+  $('#tbLpop').addEventListener('keydown', e => { if(e.key === 'Escape'){ e.preventDefault(); tbCloseLabel(); } else if(e.key === 'Enter' && e.target.id === 'tbLt'){ e.preventDefault(); $('#tbLsave').click(); } });
+  document.addEventListener('pointerdown', e => { const pop = $('#tbLpop'); if(!pop || pop.hidden) return; if(e.target.closest('#tbLpop') || e.target.closest('.tb-lab')) return; tbCloseLabel(); });
 
   function renderAll(){ renderStrip(); renderBoxes(); renderGrid(); renderReport(); renderPark(); if(live) liveTick(); renderCard(); renderDayEvents(); }
 
@@ -3790,7 +4175,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
       if(json.habitlog && typeof json.habitlog === 'object') Object.entries(json.habitlog).forEach(([k, v]) => { if(/^\d{4}-\d{2}$/.test(k) && v) localStorage.setItem(HLOG_PREFIX+k, JSON.stringify(v)); });
       if(json.fixed && typeof json.fixed === 'object'){ for(let d = 0; d < 7; d++){ const a = Array.isArray(json.fixed[d]) ? json.fixed[d] : null; if(a) fixed[d] = Array.from({length:FX_SLOTS}, (_, k) => typeof a[k] === 'string' ? a[k].slice(0,10) : ''); } saveFixed(); }
       planRestore(json.plans);
-      data = load(current); resetHistory(true); renderAll(); const cv = currentView(); if(cv === 'habits') renderHabits(); else if(cv === 'future') renderFuture(); else if(cv === 'fixed') renderFixed(); else if(cv === 'month') renderMonth(); else if(cv === 'week') renderWeek(); else if(['yearlog','mandala','bucket','mplan','wplan'].includes(cv)) show(cv); toast(`${n}일치 기록을 불러왔어요`); $('#restoreBox').hidden = true;
+      data = load(current); resetHistory(true); renderAll(); const cv = currentView(); if(cv === 'habits') renderHabits(); else if(cv === 'future') renderFuture(); else if(cv === 'fixed') renderFixed(); else if(cv === 'month') renderMonth(); else if(cv === 'week') renderWeek(); else if(['yearlog','mandala','bucket','mplan','wplan','tblock'].includes(cv)) show(cv); toast(`${n}일치 기록을 불러왔어요`); $('#restoreBox').hidden = true;
     }catch(err){ toast('백업 내용을 읽을 수 없어요'); }
   };
   twoStep($('#clearDay'), '이 날짜 기록 지우기', '한 번 더 누르면 지워져요', () => {
@@ -3799,9 +4184,9 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   });
 
   // ---------- init ----------
-  window.claude?.hot?.snapshot?.(() => ({ current, data, pen, view: currentView(), month: iso(monthCursor), week: iso(weekCursor), mandYear, ylogYear, mplan: mpKey(), wplan: wpKey() }));
+  window.claude?.hot?.snapshot?.(() => ({ current, data, pen, view: currentView(), month: iso(monthCursor), week: iso(weekCursor), mandYear, ylogYear, mplan: mpKey(), wplan: wpKey(), tblock: tbKey() }));
   function start(saved){
-    if(saved && saved.current && saved.data){ current = saved.current; data = saved.data; if(saved.pen) pen = saved.pen; if(saved.month) monthCursor = fromIso(saved.month); if(saved.week) weekCursor = fromIso(saved.week); if(saved.mandYear) mandYear = +saved.mandYear; if(saved.ylogYear) ylogYear = +saved.ylogYear; if(saved.mplan){ const [y, m] = saved.mplan.split('-').map(Number); mplanCursor = new Date(y, m-1, 1); } if(saved.wplan) wplanCursor = mondayOf(fromIso(saved.wplan)); persist(); data = load(current); }
+    if(saved && saved.current && saved.data){ current = saved.current; data = saved.data; if(saved.pen) pen = saved.pen; if(saved.month) monthCursor = fromIso(saved.month); if(saved.week) weekCursor = fromIso(saved.week); if(saved.mandYear) mandYear = +saved.mandYear; if(saved.ylogYear) ylogYear = +saved.ylogYear; if(saved.mplan){ const [y, m] = saved.mplan.split('-').map(Number); mplanCursor = new Date(y, m-1, 1); } if(saved.wplan) wplanCursor = mondayOf(fromIso(saved.wplan)); if(saved.tblock && /^\d{4}-\d{2}$/.test(saved.tblock)){ const [y, m] = saved.tblock.split('-').map(Number); tbCursor = new Date(y, m-1, 1); } persist(); data = load(current); }
     else data = load(current);
     renderAll(); updateHistoryBtns();
     show(saved?.view || viewOfHash(location.hash) || 'plan');
