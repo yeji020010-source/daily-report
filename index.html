@@ -780,20 +780,48 @@ input.td-add:focus{border-bottom-style:solid}
 .yg-motto .lbl{font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap}
 .yg-motto input{flex:1 1 220px; min-width:0; background:transparent; border:0; font-size:18px; font-weight:700; letter-spacing:-0.03em; color:var(--text); padding:4px 2px; border-radius:0}
 .yg-motto input::placeholder{font-weight:400; color:var(--muted)}
-.yg-row{display:grid; grid-template-columns:26px 22px minmax(0,1fr) auto auto; column-gap:8px; align-items:center; padding:9px 0 7px; border-bottom:1px dashed var(--line)}
-.yg-row .no{font-size:12px; color:var(--muted); text-align:right}
-.yg-row .ck{position:relative; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--muted); background:transparent; color:var(--bg); font-size:11px; padding:0; line-height:1}
+.yg-bal{display:flex; gap:14px; margin-bottom:18px}
+.yg-bal .sg{min-width:0}
+.yg-bal .bar{height:10px; border-radius:5px; background:var(--soft); overflow:hidden}
+.yg-bal .bar i{display:block; height:100%; background:var(--text)}
+.yg-bal .bar.none{background:repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 7px)}
+.yg-bal .lb{display:flex; gap:6px; margin-top:5px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden}
+.yg-bal .lb b{color:var(--text); overflow:hidden; text-overflow:ellipsis}
+.yg-areas{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px}
+.yg-area{border:1px solid var(--line); border-radius:18px; padding:18px 22px 12px; background:var(--input); min-height:150px; min-width:0}
+.yg-area.empty{background:repeating-linear-gradient(135deg, var(--soft) 0 3px, var(--input) 3px 8px)}
+.yg-area.over{outline:2px dashed var(--text); outline-offset:-2px}
+.yg-area .hd{display:flex; align-items:center; gap:12px; margin-bottom:4px}
+.yg-area .hd .yg-an{flex:none; min-width:2em; max-width:55%; background:transparent; border:0; padding:2px 0; font-size:20px; font-weight:800; letter-spacing:-0.04em; color:var(--text); border-radius:4px}
+.yg-area .hd .yg-an:focus{background:var(--card); box-shadow:0 0 0 1px var(--line)}
+.yg-area .hd .pb{flex:1; min-width:20px; height:6px; border-radius:3px; background:var(--soft); overflow:hidden}
+.yg-area .hd .pb i{display:block; height:100%; background:var(--text)}
+.yg-area .hd small{font-size:12.5px; color:var(--muted); white-space:nowrap}
+.yg-adel{border:0; background:transparent; color:var(--muted); font-size:11px; padding:3px 6px; border-radius:6px; opacity:0}
+.yg-area:hover .yg-adel,.yg-adel:focus-visible{opacity:1}
+.yg-row{position:relative; display:grid; grid-template-columns:22px minmax(0,1fr) minmax(0,42%) 24px; column-gap:10px; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line)}
+.yg-row.drag{opacity:.45}
+.yg-row .ck{position:relative; width:22px; height:22px; border-radius:50%; border:2px solid var(--muted); background:transparent; color:var(--card); font-size:12px; padding:0; line-height:1}
 .yg-row.doing .ck{border-color:var(--text); background:linear-gradient(90deg, var(--text) 50%, transparent 50%)}
 .yg-row.done .ck{background:var(--text); border-color:var(--text)}
-.yg-row input{min-width:0; width:100%; background:transparent; border:0; font-size:15px; font-weight:600; padding:4px 2px; color:var(--text); border-radius:0}
-.yg-row input.yg-how{grid-column:3 / -1; font-size:12px; font-weight:400; color:var(--muted); padding:2px 2px 4px}
-.yg-row input.yg-how::placeholder{color:var(--muted); opacity:.55}
-.yg-row.done input:not(.yg-how){text-decoration:line-through; color:var(--muted)}
-.yg-row .st{font-size:10px; color:var(--muted); white-space:nowrap}
-.yg-row.doing .st{color:var(--text); font-weight:700}
-.yg-row:hover .td-act,.yg-row:focus-within .td-act{opacity:1}
-@media (hover:none){ .yg-row .ck::before{content:""; position:absolute; inset:-6px} }
-@media (max-width:560px){ .yg-row{grid-template-columns:22px 22px minmax(0,1fr) auto} .yg-row input.yg-how{grid-column:3; grid-row:2} .yg-row .td-act{grid-column:4; grid-row:2} }
+.yg-row input{min-width:0; width:100%; background:transparent; border:0; padding:4px 2px; color:var(--text); border-radius:0}
+.yg-row .yg-t{font-size:16px; font-weight:600}
+.yg-row .yg-how{font-size:13px; color:var(--muted); text-align:right}
+.yg-row .yg-how:focus{color:var(--text)}
+.yg-row .yg-how::placeholder{color:var(--muted); opacity:.45}
+.yg-row.done .yg-t{text-decoration:line-through; color:var(--muted)}
+.yg-more{border:0; background:transparent; color:var(--muted); width:24px; height:24px; padding:0; border-radius:6px; font-size:15px; line-height:1; opacity:.4; cursor:grab}
+.yg-row:hover .yg-more,.yg-more:focus-visible,.yg-row.open .yg-more{opacity:1}
+.yg-more:hover,.yg-row.open .yg-more{background:var(--soft); color:var(--text)}
+.yg-row .td-act{display:none}
+.yg-row.open .td-act{display:inline-flex; align-items:center; opacity:1; position:absolute; right:0; top:calc(100% - 3px); z-index:5; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:3px; box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.yg-row .td-act button{font-size:12px; padding:5px 8px}
+.yg-row .td-act select{border:0; background:transparent; color:var(--muted); font-size:12px; padding:4px 2px; border-radius:6px; max-width:130px}
+input.yg-add{display:block; width:100%; background:transparent; border:0; padding:9px 2px 4px 32px; font-size:13.5px; color:var(--text); border-radius:0}
+input.yg-add::placeholder{color:var(--muted); opacity:.6}
+.yg-foot{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px}
+@media (hover:none){ .yg-row .ck::before{content:""; position:absolute; inset:-6px} .yg-more,.yg-adel{opacity:1} }
+@media (max-width:760px){ .yg-areas{grid-template-columns:1fr} .yg-area{padding:16px 16px 10px; min-height:0} .yg-bal{gap:6px} .yg-bal .sg{flex:1 1 0 !important} .yg-bal .lb{font-size:11px; display:block; text-align:center} .yg-bal .lb b{display:block} .yg-bal .lb span{display:none} .yg-row{grid-template-columns:22px minmax(0,1fr) 24px} .yg-row .yg-how{grid-column:2; grid-row:2; text-align:left; padding-top:0} .yg-row .yg-more{grid-column:3; grid-row:1} }
 .bk-list{columns:2; column-gap:32px}
 .bk-row{display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); break-inside:avoid}
 .bk-row .no{width:26px; font-size:12px; color:var(--muted); text-align:right; flex:none}
@@ -1338,11 +1366,11 @@ input.td-add:focus{border-bottom-style:solid}
             <div class="m-nav"><button class="chip" id="ygCopy" hidden></button><button class="iconbtn" id="ygPrev" aria-label="지난 해">←</button><button class="chip" id="ygThis">올해</button><button class="iconbtn" id="ygNext" aria-label="다음 해">→</button></div>
           </div>
           <label class="yg-motto"><span class="lbl">올해의 한 문장</span><input type="text" class="yg-in" id="ygMotto" maxlength="60" placeholder="예) 꾸준함으로 증명하는 해"></label>
-          <div class="yg-list" id="ygList"></div>
-          <div class="ht-add"><input type="text" id="ygNew" maxlength="80" placeholder="올해 이루고 싶은 목표를 적고 Enter"><button class="btn sm" id="ygAdd">추가</button></div>
-          <div class="hint" style="margin-top:10px">동그라미를 누르면 아직 → 진행 중 → 이룸 · 목표 아래 줄에는 어떻게·언제까지 · 줄 오른쪽의 ↑↓✕로 순서 바꾸기·지우기 · ⌘Z로 되돌리기</div>
+          <div class="yg-bal" id="ygBal" aria-hidden="true"></div>
+          <div class="yg-areas" id="ygAreas"></div>
+          <div class="yg-foot"><button class="chip" id="ygAreaAdd">+ 영역 추가</button><span class="hint">동그라미를 누르면 아직 → 진행 중 → 이룸 · 오른쪽 회색 글자에는 어떻게·언제까지 · 줄 끝의 ⋯를 누르면 순서·영역 옮기기·지우기, 끌면 다른 영역으로 · 영역 이름은 눌러서 고쳐요 · ⌘Z로 되돌리기</span></div>
         </section>
-        <section class="card"><div class="card-head"><h2>쓰는 법</h2></div><div class="note" style="font-size:13px;color:var(--text);line-height:1.8"><b>1.</b> 올해가 끝났을 때 "이건 해냈다"고 말하고 싶은 것을 적어요. 맨 위 한 문장에는 올해를 한마디로 줄인 다짐을 적어요.<br><b>2.</b> 목표 아래 줄에 <b>어떻게 · 언제까지</b>를 적어 두면 막연한 바람이 계획이 돼요. (예: 토익 900 → 매일 LC 1세트, 6월 시험까지)<br><b>3.</b> 아직 이루지 못한 목표는 <a href="#mplan">월간 계획</a>과 <a href="#wplan">주간 계획</a>의 "올해 꼭" 줄에 칩으로 나와요. 칩을 누르면 그 주 할 일로 바로 들어가요.<br><b>4.</b> 삶의 영역별로 더 잘게 나누고 싶으면 <a href="#mandala">만다라트</a>를, 문득 떠오른 바람은 <a href="#bucket">버킷리스트</a>를 쓰세요.</div></section>
+        <section class="card"><div class="card-head"><h2>쓰는 법</h2></div><div class="note" style="font-size:13px;color:var(--text);line-height:1.8"><b>1.</b> 올해가 끝났을 때 "이건 해냈다"고 말하고 싶은 것을 <b>영역별로</b> 적어요. 맨 위 한 문장에는 올해를 한마디로 줄인 다짐을 적어요. 맨 위 막대는 영역마다 목표가 몇 개이고 얼마나 왔는지 보여 줘요. 비어 있는 영역이 있는지 한 번 살펴보세요.<br><b>2.</b> 목표 오른쪽에 <b>어떻게 · 언제까지</b>를 적어 두면 막연한 바람이 계획이 돼요. (예: 토익 900 → 매일 LC 1세트, 6월 시험까지)<br><b>3.</b> 아직 이루지 못한 목표는 <a href="#mplan">월간 계획</a>과 <a href="#wplan">주간 계획</a>의 "올해 꼭" 줄에 <b>영역 이름과 함께</b> 칩으로 나와요. 칩을 누르면 그 주 할 일로 바로 들어가요.<br><b>4.</b> 한 영역을 세부 목표 8개로 더 잘게 나누고 싶으면 <a href="#mandala">만다라트</a>를, 문득 떠오른 바람은 <a href="#bucket">버킷리스트</a>를 쓰세요.</div></section>
       </div>
 
       <div class="view" id="view-yearlog">
@@ -1728,7 +1756,7 @@ input.td-add:focus{border-bottom-style:solid}
   let typingEl = null;   // (pushHistoryFor보다 앞에 선언되어야 함: 함수는 나중에 호출되므로 문제 없음)
   function storeOfField(el){
     if(!el || !el.matches) return null;
-    if(el.id === 'restoreText' || el.id === 'parkIn' || el.id === 'hNew' || el.id === 'fxCustom' || el.classList.contains('hren') || el.closest('.ledit, .tpop, .cpop, #ylEdit, .tb-lpop') || el.classList.contains('tb-memo') || el.id === 'bkNew' || el.id === 'ygNew' || el.classList.contains('td-add')) return null;
+    if(el.id === 'restoreText' || el.id === 'parkIn' || el.id === 'hNew' || el.id === 'fxCustom' || el.classList.contains('hren') || el.closest('.ledit, .tpop, .cpop, #ylEdit, .tb-lpop') || el.classList.contains('tb-memo') || el.id === 'bkNew' || el.classList.contains('yg-add') || el.classList.contains('td-add')) return null;
     if(el.matches('#ddPanel input[type=text]')) return 'ddays';
     if(el.matches('.hero [contenteditable]')) return 'titles';
     if(el.matches('#view-plan input[type=text], #view-plan textarea')) return 'day';
@@ -3873,51 +3901,88 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   // ===== 올해 목표 =====
   const YG_PREFIX = 'dailyReport.ygoal:';
   const YG_ST = ['아직', '진행 중', '이룸'];
+  const YG_AREAS = ['공부', '건강', '관계', '돈', '취미', '마음'];
+  const ygDefAreas = () => YG_AREAS.map((name, i) => ({id:'a' + (i+1), name}));
   function normYg(v){
-    const o = {motto:'', goals:[]}; if(!v || typeof v !== 'object') return o;
+    const o = {motto:'', areas:ygDefAreas(), goals:[]}; if(!v || typeof v !== 'object') return o;
     o.motto = String(v.motto || '').slice(0, 60);
-    o.goals = (Array.isArray(v.goals) ? v.goals : []).filter(x => x && typeof x === 'object' && (String(x.text || '').trim() || String(x.how || '').trim())).slice(0, 40).map(x => ({id:String(x.id || uid()), text:String(x.text || '').slice(0, 80), how:String(x.how || '').slice(0, 80), st:[0, 1, 2].includes(x.st) ? x.st : 0, at:typeof x.at === 'string' ? x.at.slice(0, 12) : ''}));
+    if(Array.isArray(v.areas)){ const seen = new Set(); const a = v.areas.filter(x => x && typeof x === 'object' && x.id != null && String(x.id)).map(x => ({id:String(x.id).slice(0, 24), name:String(x.name || '').trim().slice(0, 12) || '영역'})).filter(x => !seen.has(x.id) && seen.add(x.id)).slice(0, 8); if(a.length) o.areas = a; }
+    const ids = new Set(o.areas.map(a => a.id));
+    o.goals = (Array.isArray(v.goals) ? v.goals : []).filter(x => x && typeof x === 'object' && (String(x.text || '').trim() || String(x.how || '').trim())).slice(0, 40).map(x => ({id:String(x.id || uid()), area:ids.has(String(x.area)) ? String(x.area) : '', text:String(x.text || '').slice(0, 80), how:String(x.how || '').slice(0, 80), st:[0, 1, 2].includes(x.st) ? x.st : 0, at:typeof x.at === 'string' ? x.at.slice(0, 12) : ''}));
+    if(o.goals.some(g => !g.area)){   // 영역 없이 적어 둔 예전 목표는 '기타' 영역으로 모은다
+      let etc = o.areas.find(a => a.id === 'etc');
+      if(!etc){ if(o.areas.length >= 8) etc = o.areas[o.areas.length - 1]; else { etc = {id:'etc', name:'기타'}; o.areas.push(etc); } }
+      o.goals.forEach(g => { if(!g.area) g.area = etc.id; });
+    }
     return o;
   }
-  const ygEmpty = v => !v.motto.trim() && !v.goals.length;
+  const ygEmpty = v => !v.motto.trim() && !v.goals.length && v.areas.length === YG_AREAS.length && v.areas.every((a, i) => a.id === 'a' + (i+1) && a.name === YG_AREAS[i]);
   const loadYg = y => normYg(readJ(YG_PREFIX + y, null));
   const saveYg = (y, v) => writeJ(YG_PREFIX + y, v, ygEmpty(v));
-  let ygYear = curYear(), yg = null;
-  function ygChips(y){ return loadYg(y).goals.filter(g => g.text.trim() && g.st < 2).map(g => ({area:'목표', text:g.text.trim()})); }   // 월간·주간 계획의 '올해 꼭' 줄에 나오는 것: 아직 이루지 못한 목표
-  function ygSubUpdate(){ const g = yg.goals.filter(x => x.text.trim()); const doing = g.filter(x => x.st === 1).length, done = g.filter(x => x.st === 2).length; $('#ygSub').textContent = g.length ? `목표 ${g.length}개 · 진행 중 ${doing}개 · 이룬 것 ${done}개${done ? ` (${Math.round(done/g.length*100)}%)` : ''}` : ''; }
+  let ygYear = curYear(), yg = null, ygDrag = null, ygDraft = {};
+  function ygChips(y){ const v = loadYg(y); const nm = Object.fromEntries(v.areas.map(a => [a.id, a.name])); return v.goals.filter(g => g.text.trim() && g.st < 2).map(g => ({area:nm[g.area] || '목표', text:g.text.trim()})); }   // 월간·주간 계획의 '올해 꼭' 줄에 나오는 것: 아직 이루지 못한 목표 (영역 이름과 함께)
+  function ygStats(gs){ const g = gs.filter(x => x.text.trim()); const doing = g.filter(x => x.st === 1).length, done = g.filter(x => x.st === 2).length; return {n:g.length, doing, done, p:g.length ? (done + doing * 0.5) / g.length * 100 : 0}; }
+  function ygSubUpdate(){ const s = ygStats(yg.goals); $('#ygSub').textContent = `${yg.areas.length}개 영역` + (s.n ? ` · 목표 ${s.n}개 · 진행 중 ${s.doing}개 · 이룬 것 ${s.done}개${s.done ? ` (${Math.round(s.done/s.n*100)}%)` : ''}` : ' · 영역마다 올해 이루고 싶은 것을 적어 보세요'); }
+  function ygBalRender(){ $('#ygBal').innerHTML = yg.areas.map(a => { const s = ygStats(yg.goals.filter(g => g.area === a.id)); return `<div class="sg" style="flex:${Math.max(s.n, 1)} 1 0"><div class="bar${s.n ? '' : ' none'}"><i style="width:${Math.round(s.p)}%"></i></div><div class="lb"><b>${escapeHtml(a.name.trim() || '영역')}</b><span>${s.n}개</span></div></div>`; }).join(''); }
+  function ygMove(x, to){ if(!yg || x.area === to || !yg.areas.some(a => a.id === to)) return; pushHistoryFor('ygoal'); x.area = to; yg.goals = yg.goals.filter(y => y !== x).concat(x); saveYg(ygYear, yg); renderYgoal(); $(`#ygAreas .yg-row[data-id="${x.id}"] .yg-more`)?.focus(); toast(`“${yg.areas.find(a => a.id === to).name}” 영역으로 옮겼어요 · ⌘Z로 되돌리기`); }
   function renderYgoal(){
     yg = loadYg(ygYear);
     $('#ygTitle').textContent = `${ygYear}년 목표`;
-    ygSubUpdate();
+    ygSubUpdate(); ygBalRender();
     const left = loadYg(ygYear - 1).goals.filter(x => x.text.trim() && x.st < 2);
     const cp = $('#ygCopy'); cp.hidden = !(!yg.goals.length && left.length); cp.textContent = `${ygYear-1}년에 못 이룬 ${left.length}개 가져오기`;
     $('#ygMotto').value = yg.motto;
-    const host = $('#ygList'); host.innerHTML = '';
-    if(!yg.goals.length) host.innerHTML = '<div class="td-empty">올해가 끝났을 때 "이건 해냈다"고 말하고 싶은 것을 적어 보세요.<br>전공 평점 4.0 넘기기 · 토익 900 · 책 24권 읽기 · 주 3회 운동 · 혼자 여행 다녀오기…</div>';
-    yg.goals.forEach((x, n) => {
-      const row = document.createElement('div'); row.className = 'yg-row' + (x.st === 2 ? ' done' : x.st === 1 ? ' doing' : ''); row.dataset.id = x.id;
-      row.innerHTML = `<span class="no">${n+1}.</span><button type="button" class="ck" aria-label="상태 ${YG_ST[x.st]} · 누르면 바뀌어요" title="아직 → 진행 중 → 이룸">${x.st === 2 ? '✓' : ''}</button><input type="text" class="yg-in" maxlength="80" aria-label="목표 ${n+1}"><small class="st">${x.st === 2 ? `이룸${x.at ? ' ' + escapeHtml(x.at) : ''}` : x.st === 1 ? '진행 중' : ''}</small><span class="td-act"><button type="button" data-d="-1" title="위로" aria-label="위로">↑</button><button type="button" data-d="1" title="아래로" aria-label="아래로">↓</button><button type="button" data-x title="지우기" aria-label="지우기">✕</button></span><input type="text" class="yg-in yg-how" maxlength="80" placeholder="어떻게 · 언제까지 (예: 매일 30분, 6월 시험까지)" aria-label="목표 ${n+1} 어떻게, 언제까지">`;
-      const [inp, how] = row.querySelectorAll('input'); inp.value = x.text; how.value = x.how;
-      inp.oninput = () => { x.text = inp.value.slice(0, 80); saveYg(ygYear, yg); ygSubUpdate(); };
-      how.oninput = () => { x.how = how.value.slice(0, 80); saveYg(ygYear, yg); };
-      const drop = () => setTimeout(() => { if(x.text.trim() || x.how.trim() || row.contains(document.activeElement) || !yg || !yg.goals.includes(x)) return; yg.goals = yg.goals.filter(y => y !== x); saveYg(ygYear, yg); if(document.contains(row)) renderYgoal(); }, 0);   // 두 줄 다 비우고 나가면 그 목표는 없앤다
-      inp.onblur = drop; how.onblur = drop;
-      [inp, how].forEach(el => el.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); const all = $$('#ygList input'); (all[all.indexOf(el)+1] || $('#ygNew')).focus(); });
-      const refocus = sel => host.querySelector(`[data-id="${x.id}"] ${sel}`)?.focus();
-      row.querySelector('.ck').onclick = () => { if(!x.text.trim()){ toast('먼저 목표를 적어 주세요'); return; } pushHistoryFor('ygoal'); x.st = (x.st + 1) % 3; x.at = x.st === 2 ? todayIso.slice(2).replace(/-/g, '.') : ''; const st = x.st; saveYg(ygYear, yg); renderYgoal(); refocus('.ck'); if(st === 2) toast('🎉 올해 목표 하나를 이뤘어요!'); };
-      row.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const k = yg.goals.indexOf(x), t = k + (+b.dataset.d); if(t < 0 || t >= yg.goals.length) return; pushHistoryFor('ygoal'); yg.goals.splice(k, 1); yg.goals.splice(t, 0, x); saveYg(ygYear, yg); renderYgoal(); refocus(`[data-d="${b.dataset.d}"]`); });
-      row.querySelector('[data-x]').onclick = () => { pushHistoryFor('ygoal'); const k = yg.goals.indexOf(x); yg.goals = yg.goals.filter(y => y !== x); saveYg(ygYear, yg); const len = yg.goals.length; renderYgoal(); (host.querySelectorAll('.yg-row .ck')[Math.min(k, len-1)] || $('#ygNew'))?.focus(); toast('지웠어요 · ⌘Z로 되돌리기'); };
-      host.appendChild(row);
+    const host = $('#ygAreas'); host.innerHTML = '';
+    const reopen = id => { const r = host.querySelector(`.yg-row[data-id="${id}"]`); if(r){ r.classList.add('open'); r.querySelector('.yg-more').setAttribute('aria-expanded', 'true'); } return r; };
+    yg.areas.forEach(a => {
+      const gs = yg.goals.filter(g => g.area === a.id); const s = ygStats(gs); const an0 = escapeHtml(a.name);
+      const card = document.createElement('div'); card.className = 'yg-area' + (gs.length ? '' : ' empty'); card.dataset.area = a.id;
+      card.innerHTML = `<div class="hd"><input type="text" class="yg-in yg-an" maxlength="12" aria-label="영역 이름" title="눌러서 영역 이름 고치기"><span class="pb"><i style="width:${Math.round(s.p)}%"></i></span><small>${gs.length ? `${s.done}/${gs.length}` : '비어 있음'}</small>${!gs.length && yg.areas.length > 1 ? `<button type="button" class="yg-adel" title="이 영역 지우기" aria-label="${an0} 영역 지우기">✕</button>` : ''}</div><div class="yg-rows"></div><input type="text" class="yg-add" maxlength="80" placeholder="+ 목표 적고 Enter" aria-label="${an0} 목표 추가">`;
+      const an = card.querySelector('.yg-an'); an.value = a.name;
+      const fit = () => { an.style.width = Math.max(2, [...an.value].length * 1.02 + 0.6) + 'em'; }; fit();
+      an.oninput = () => { a.name = an.value.slice(0, 12); fit(); saveYg(ygYear, yg); ygBalRender(); };
+      an.onblur = () => { if(an.value.trim()) return; a.name = '영역'; an.value = a.name; fit(); saveYg(ygYear, yg); ygBalRender(); };   // 이름을 비워 두면 '영역'으로
+      an.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); (card.querySelector('.yg-t') || card.querySelector('.yg-add')).focus(); };
+      const del = card.querySelector('.yg-adel'); if(del) del.onclick = () => { pushHistoryFor('ygoal'); yg.areas = yg.areas.filter(x => x !== a); saveYg(ygYear, yg); renderYgoal(); $('#ygAreaAdd').focus(); toast(`“${a.name}” 영역을 지웠어요 · ⌘Z로 되돌리기`); };
+      card.ondragover = e => { if(!ygDrag || ygDrag.area === a.id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; card.classList.add('over'); };
+      card.ondragleave = e => { if(!card.contains(e.relatedTarget)) card.classList.remove('over'); };
+      card.ondrop = e => { e.preventDefault(); card.classList.remove('over'); const x = ygDrag; ygDrag = null; if(x) ygMove(x, a.id); };
+      const rows = card.querySelector('.yg-rows');
+      gs.forEach((x, n) => {
+        const row = document.createElement('div'); row.className = 'yg-row' + (x.st === 2 ? ' done' : x.st === 1 ? ' doing' : ''); row.dataset.id = x.id;
+        const others = yg.areas.filter(o => o.id !== a.id);
+        row.innerHTML = `<button type="button" class="ck" aria-label="상태 ${YG_ST[x.st]} · 누르면 바뀌어요" title="${x.st === 2 ? `이룸${x.at ? ' ' + escapeHtml(x.at) : ''}` : '아직 → 진행 중 → 이룸'}">${x.st === 2 ? '✓' : ''}</button><input type="text" class="yg-in yg-t" maxlength="80" aria-label="${an0} 목표 ${n+1}"><input type="text" class="yg-in yg-how" maxlength="80" placeholder="어떻게 · 언제까지" aria-label="${an0} 목표 ${n+1} 어떻게, 언제까지"><button type="button" class="yg-more" draggable="true" aria-label="순서·영역 옮기기·지우기" aria-expanded="false" title="누르면 메뉴 · 끌면 다른 영역으로">⋯</button><span class="td-act"><button type="button" data-d="-1" aria-label="위로">↑ 위로</button><button type="button" data-d="1" aria-label="아래로">↓ 아래로</button>${others.length ? `<select class="yg-mv" aria-label="다른 영역으로 옮기기"><option value="">영역 옮기기</option>${others.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join('')}</select>` : ''}<button type="button" data-x aria-label="지우기">✕ 지우기</button></span>`;
+        const inp = row.querySelector('.yg-t'), how = row.querySelector('.yg-how'), more = row.querySelector('.yg-more');
+        inp.value = x.text; how.value = x.how;
+        inp.oninput = () => { x.text = inp.value.slice(0, 80); saveYg(ygYear, yg); ygSubUpdate(); ygBalRender(); };
+        how.oninput = () => { x.how = how.value.slice(0, 80); saveYg(ygYear, yg); };
+        const drop = () => setTimeout(() => { if(x.text.trim() || x.how.trim() || row.contains(document.activeElement) || !yg || !yg.goals.includes(x)) return; yg.goals = yg.goals.filter(y => y !== x); saveYg(ygYear, yg); if(document.contains(row)) renderYgoal(); }, 0);   // 두 칸 다 비우고 나가면 그 목표는 없앤다
+        inp.onblur = drop; how.onblur = drop;
+        [inp, how].forEach(el => el.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); const all = [...card.querySelectorAll('.yg-t, .yg-how, .yg-add')]; (all[all.indexOf(el)+1] || el).focus(); });
+        const refocus = sel => host.querySelector(`.yg-row[data-id="${x.id}"] ${sel}`)?.focus();
+        row.querySelector('.ck').onclick = () => { if(!x.text.trim()){ toast('먼저 목표를 적어 주세요'); return; } pushHistoryFor('ygoal'); x.st = (x.st + 1) % 3; x.at = x.st === 2 ? todayIso.slice(2).replace(/-/g, '.') : ''; const st = x.st; saveYg(ygYear, yg); renderYgoal(); refocus('.ck'); if(st === 2) toast('🎉 올해 목표 하나를 이뤘어요!'); };
+        more.onclick = () => { const was = row.classList.contains('open'); $$('#ygAreas .yg-row.open').forEach(r => { r.classList.remove('open'); r.querySelector('.yg-more').setAttribute('aria-expanded', 'false'); }); if(!was){ row.classList.add('open'); more.setAttribute('aria-expanded', 'true'); } };
+        more.ondragstart = e => { ygDrag = x; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', x.text); e.dataTransfer.setDragImage(row, 12, 12); }catch(err){} };
+        more.ondragend = () => { ygDrag = null; row.classList.remove('drag'); $$('#ygAreas .yg-area.over').forEach(c => c.classList.remove('over')); };
+        row.onkeydown = e => { if(e.key === 'Escape' && row.classList.contains('open')){ e.preventDefault(); row.classList.remove('open'); more.setAttribute('aria-expanded', 'false'); more.focus(); } };
+        row.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const k = gs.indexOf(x), t = k + (+b.dataset.d); if(t < 0 || t >= gs.length){ toast(t < 0 ? '이미 맨 위예요' : '이미 맨 아래예요'); return; } pushHistoryFor('ygoal'); const i = yg.goals.indexOf(x), j = yg.goals.indexOf(gs[t]); [yg.goals[i], yg.goals[j]] = [yg.goals[j], yg.goals[i]]; saveYg(ygYear, yg); renderYgoal(); reopen(x.id); refocus(`[data-d="${b.dataset.d}"]`); });
+        const mv = row.querySelector('.yg-mv'); if(mv) mv.onchange = () => { if(mv.value) ygMove(x, mv.value); };
+        row.querySelector('[data-x]').onclick = () => { pushHistoryFor('ygoal'); yg.goals = yg.goals.filter(y => y !== x); saveYg(ygYear, yg); renderYgoal(); host.querySelector(`.yg-area[data-area="${a.id}"] .yg-add`)?.focus(); toast('지웠어요 · ⌘Z로 되돌리기'); };
+        rows.appendChild(row);
+      });
+      const add = card.querySelector('.yg-add'); add.value = ygDraft[a.id] || '';
+      add.oninput = () => { ygDraft[a.id] = add.value; };   // 적다 만 글자는 화면을 다시 그려도 남긴다
+      add.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); const t = add.value.trim(); if(!t) return; if(yg.goals.length >= 40){ toast('목표는 40개까지 적을 수 있어요'); return; } pushHistoryFor('ygoal'); yg.goals.push({id:uid(), area:a.id, text:t.slice(0, 80), how:'', st:0, at:''}); delete ygDraft[a.id]; saveYg(ygYear, yg); renderYgoal(); host.querySelector(`.yg-area[data-area="${a.id}"] .yg-add`)?.focus(); };
+      host.appendChild(card);
     });
   }
-  { const add = $('#ygNew');
-    const commit = () => { const t = add.value.trim(); if(!t) return; if(!yg) yg = loadYg(ygYear); if(yg.goals.length >= 40){ toast('목표는 40개까지 적을 수 있어요'); return; } pushHistoryFor('ygoal'); yg.goals.push({id:uid(), text:t.slice(0, 80), how:'', st:0, at:''}); add.value = ''; saveYg(ygYear, yg); renderYgoal(); add.focus(); };
-    add.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); commit(); };
-    $('#ygAdd').onclick = commit;
-    const mo = $('#ygMotto'); mo.oninput = () => { if(!yg) yg = loadYg(ygYear); yg.motto = mo.value.slice(0, 60); saveYg(ygYear, yg); };
-    mo.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); ($('#ygList input') || add).focus(); };
-    $('#ygPrev').onclick = () => { ygYear--; renderYgoal(); }; $('#ygNext').onclick = () => { ygYear++; renderYgoal(); }; $('#ygThis').onclick = () => { ygYear = curYear(); renderYgoal(); };
-    $('#ygCopy').onclick = () => { const left = loadYg(ygYear - 1).goals.filter(x => x.text.trim() && x.st < 2); if(!left.length || !yg) return; pushHistoryFor('ygoal'); yg.goals = left.map(x => ({id:uid(), text:x.text, how:x.how, st:0, at:''})); saveYg(ygYear, yg); renderYgoal(); toast(`${ygYear-1}년에 못 이룬 목표 ${left.length}개를 가져왔어요 · ⌘Z로 되돌리기`); };
+  { const mo = $('#ygMotto'); mo.oninput = () => { if(!yg) yg = loadYg(ygYear); yg.motto = mo.value.slice(0, 60); saveYg(ygYear, yg); };
+    mo.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); $('#ygAreas .yg-add')?.focus(); };
+    const go = y => { ygYear = y; ygDraft = {}; renderYgoal(); };
+    $('#ygPrev').onclick = () => go(ygYear - 1); $('#ygNext').onclick = () => go(ygYear + 1); $('#ygThis').onclick = () => go(curYear());
+    $('#ygAreaAdd').onclick = () => { if(!yg) yg = loadYg(ygYear); if(yg.areas.length >= 8){ toast('영역은 8개까지 만들 수 있어요'); return; } pushHistoryFor('ygoal'); const a = {id:uid(), name:'새 영역'}; yg.areas.push(a); saveYg(ygYear, yg); renderYgoal(); const an = $(`#ygAreas .yg-area[data-area="${a.id}"] .yg-an`); if(an){ an.focus(); an.select(); } };
+    $('#ygCopy').onclick = () => { const prev = loadYg(ygYear - 1); const left = prev.goals.filter(x => x.text.trim() && x.st < 2); if(!left.length || !yg) return; pushHistoryFor('ygoal'); yg.areas = clone(prev.areas); yg.goals = left.map(x => ({id:uid(), area:x.area, text:x.text, how:x.how, st:0, at:''})); saveYg(ygYear, yg); renderYgoal(); toast(`${ygYear-1}년에 못 이룬 목표 ${left.length}개를 가져왔어요 · ⌘Z로 되돌리기`); };
+    document.addEventListener('click', e => { if(!document.contains(e.target) || (e.target.closest && e.target.closest('#ygAreas .yg-row.open'))) return; $$('#ygAreas .yg-row.open').forEach(r => { r.classList.remove('open'); r.querySelector('.yg-more').setAttribute('aria-expanded', 'false'); }); });   // 메뉴 밖을 누르면 닫는다
   }
 
   // ===== 버킷리스트 =====
