@@ -72,6 +72,9 @@ nav button[aria-current="page"]{background:var(--soft); font-weight:600}
 .segment{display:inline-flex; padding:5px; background:var(--card); border:1px solid var(--line); border-radius:14px}
 .segment button{background:transparent; border:0; padding:10px 30px; border-radius:10px; font-size:15px; font-weight:600; color:var(--muted); white-space:nowrap}
 .segment button[aria-pressed="true"]{background:var(--button); color:var(--bg)}
+.seg-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0}
+.seg-plan button{padding-left:22px; padding-right:22px}
+@media (max-width:1240px){ .segment button{padding-left:20px; padding-right:20px} .seg-plan button{padding-left:16px; padding-right:16px} }
 .view{display:none} .view.active{display:block}
 
 /* ---------- 한 줄 일기 ---------- */
@@ -405,7 +408,8 @@ textarea{width:100%; resize:vertical; background:var(--input); border:1px solid 
   .kpis{grid-template-columns:1fr 1fr}
   .day{min-height:64px; padding:6px}
   .day .d{display:none}
-  .segment button{padding:9px 12px; font-size:14px}
+  .segment button,.seg-plan button{padding:9px 12px; font-size:14px}
+  .seg-row{gap:8px}
   header .more-sel{display:inline-block}
   .workspace header{gap:8px; height:auto; min-height:56px; padding-top:8px; padding-bottom:8px; flex-wrap:wrap}
   .workspace header > *{white-space:nowrap}
@@ -413,6 +417,8 @@ textarea{width:100%; resize:vertical; background:var(--input); border:1px solid 
 }
 .more-sel{display:none; margin-left:8px; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:13px; font-weight:600; max-width:120px}
 @media (max-width:640px){
+  .segment button,.seg-plan button{padding:9px 9px; font-size:13px}
+  .seg-row{gap:6px}
   .boxes{grid-template-columns:1fr}
   .stat-row{grid-template-columns:1fr; gap:6px; padding:10px 0}
 }
@@ -1003,10 +1009,16 @@ input.yg-add::placeholder{color:var(--muted); opacity:.6}
 
   <div class="workspace">
     <header>
-      <div class="segment" role="group" aria-label="화면 선택">
-        <button data-go="plan" aria-pressed="true">플래너</button>
-        <button data-go="week" aria-pressed="false">주간</button>
-        <button data-go="month" aria-pressed="false">월간</button>
+      <div class="seg-row">
+        <div class="segment" role="group" aria-label="화면 선택">
+          <button data-go="plan" aria-pressed="true">플래너</button>
+          <button data-go="week" aria-pressed="false">주간</button>
+          <button data-go="month" aria-pressed="false">월간</button>
+        </div>
+        <div class="segment seg-plan" role="group" aria-label="계획 화면">
+          <button data-go="mplan" aria-pressed="false">월간 계획</button>
+          <button data-go="wplan" aria-pressed="false">주간 계획</button>
+        </div>
       </div>
       <select class="more-sel" id="moreSel" aria-label="다른 화면"><option value="">더보기…</option><option value="tblock">타임블록</option><option value="fixed">고정 시간표</option><option value="future">퓨처셀프 맵</option><option value="habits">습관 트래커</option><option value="ygoal">올해 목표</option><option value="yearlog">연간 로그</option><option value="mandala">만다라트</option><option value="bucket">버킷리스트</option><option value="mplan">월간 계획</option><option value="wplan">주간 계획</option><option value="print">인쇄용 양식</option><option value="import">사진으로 옮겨 적기</option></select>
       <button class="ghost" id="themeBtn">어두운 화면</button>
@@ -1907,6 +1919,7 @@ input.yg-add::placeholder{color:var(--muted); opacity:.6}
   let navHidden = new Set();
   function applyNavHidden(){
     $$('nav button[data-go]').forEach(b => { const h = navHidden.has(b.dataset.go); b.classList.toggle('nav-hidden', h); b.hidden = h && !navEditing; const x = b.querySelector('.mv span[data-d="x"]'); if(x){ x.textContent = h ? '↩' : '✕'; x.title = h ? '다시 보이기' : '이 칸 숨기기'; } });
+    $$('header .seg-plan button[data-go]').forEach(b => { b.hidden = navHidden.has(b.dataset.go); }); { const sp = $('header .seg-plan'); if(sp) sp.hidden = $$('button[data-go]', sp).every(b => b.hidden); }   // 숨긴 화면은 상단 바로가기에서도 뺀다
     const ms = $('#moreSel'); if(ms){ let og = ms.querySelector('optgroup'); if(!og){ og = document.createElement('optgroup'); og.label = '숨긴 화면'; ms.appendChild(og); }
       const opts = $$('option', ms).filter(o => o.value); opts.sort((a, b) => NAV_ALL.indexOf(a.value) - NAV_ALL.indexOf(b.value)).forEach(o => { if(navHidden.has(o.value)) og.appendChild(o); else ms.insertBefore(o, og); }); og.hidden = !og.children.length; }
     ['navGoal', 'navHand'].forEach(id => { const nav = $('#'+id); const label = nav.previousElementSibling; const anyVisible = $$('button[data-go]', nav).some(b => !b.hidden); nav.hidden = !anyVisible; if(label && label.classList.contains('nav-label')) label.hidden = !anyVisible; });   // '나의 공간' 라벨은 편집 버튼이 있어 항상 보인다
