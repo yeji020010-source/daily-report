@@ -274,6 +274,9 @@ nav button[aria-current="page"]{background:var(--soft); font-weight:600}
   background:color-mix(in srgb, var(--card) 80%, transparent);
 }
 .tlb:hover{background:var(--soft)}
+.tlb.wn, .tlb.wn:hover{background:transparent; color:#202020; justify-content:center; pointer-events:none}   /* 낭비 칸 위 글자: [ ] 없이 */
+.tlb.wn .tx{flex:none; max-width:100%; pointer-events:auto; font-weight:700}
+.tb-lab.wn{pointer-events:none; justify-content:center; color:#202020}
 .tlb .bk{font-size:15px; font-weight:500; line-height:1; flex:none; width:7px; text-align:center}
 .tlb .tx{flex:1; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 1px}
 .ledit .tilde{color:var(--muted)}
@@ -992,13 +995,13 @@ input.td-add:focus{border-bottom-style:solid}
           <section class="card">
             <div class="card-head">
               <h2>Plan &amp; Do</h2>
-              <span class="hint">색을 고른 뒤 칸을 누르거나 드래그, 칠한 뒤 분 단위로 조정 · 밥·이동 같은 건 T 글자 · 흘려보낸 시간은 낭비 · ⌘Z 되돌리기</span>
+              <span class="hint">색을 고른 뒤 칸을 누르거나 드래그, 칠한 뒤 분 단위로 조정 · 밥·이동 같은 건 T 글자 · 흘려보낸 시간은 낭비(칠하고 바로 글자) · ⌘Z 되돌리기</span>
             </div>
             <div class="pen-bar">
               <div class="pen" title="지금 선택된 색"><i class="dot" id="penDot"></i><span id="penLabel">기본 색</span></div>
               <button class="chip" id="eraserBtn" aria-pressed="false">지우개</button>
-              <button class="chip" id="textBtn" aria-pressed="false" title="칸을 드래그한 뒤 글자를 적으면 [ 운동 ]처럼 표시돼요">T 글자</button>
-              <button class="chip" id="wasteBtn" aria-pressed="false" title="흘려보낸 시간을 Do 칸에 칠해요 · 낭비시간과 타임블록에 자동으로 들어가요"><i class="wdot"></i>낭비</button>
+              <button class="chip" id="textBtn" aria-pressed="false" title="칸을 드래그한 뒤 글자를 적으면 [ 운동 ]처럼 표시돼요 · Do 칸에 [ 수면 ]이라고 적으면 수면시간으로 집계돼요">T 글자</button>
+              <button class="chip" id="wasteBtn" aria-pressed="false" title="흘려보낸 시간을 Do 칸에 칠하고, 무엇에 썼는지 바로 적어요 · 낭비시간과 타임블록에 자동으로 들어가요"><i class="wdot"></i>낭비</button>
               <span class="spacer"></span>
               <button class="chip" id="parkBtn" aria-pressed="false" title="공부 중 떠오른 딴생각을 잠시 세워 두는 곳">🅿 주차장</button>
               <button class="chip" id="liveBtn">▶ 지금부터 기록</button>
@@ -1042,7 +1045,7 @@ input.td-add:focus{border-bottom-style:solid}
             <div><div class="scale" id="satisfaction"></div><div class="scale-note"><span>아쉬움</span><span>만족</span></div></div>
           </div>
           <div class="stat-row">
-            <div class="k"><b>Sleep time</b><span>수면시간</span></div>
+            <div class="k"><b>Sleep time</b><span>수면시간</span><small id="sleepAuto"></small></div>
             <input type="text" data-stat="sleep" placeholder="예) 6시간 30분">
           </div>
           <div class="stat-row">
@@ -1396,7 +1399,7 @@ input.td-add:focus{border-bottom-style:solid}
             <span class="tb-leg"><i class="sw do"></i>플래너 Do (자동)<i class="sw hatch"></i>고정 시간표<i class="sw auto" data-col="sleep"></i>수면시간 기록 (자동)</span>
             <input type="color" id="tbColorInp" tabindex="-1" aria-hidden="true">
           </div>
-          <div class="hint" style="margin-bottom:14px">플래너에서 칠한 Do와 [ 글자 ], 통계에 적은 수면시간·집중시간·낭비시간은 자동으로 들어와요 · 수면은 적은 시간만큼 그 날 첫 활동 직전까지 거꾸로 칠하고(없으면 07:00 기상), 새벽 4시 전 부분은 전날 행 끝에 보여요 · 자동 수면 블록을 펜이나 지우개로 건드리면 그 날은 손으로 고친 대로(합계는 통계에 적은 값 그대로), 자동 수면이 있던 빈 자리를 지우개로 한 번 누르면 다시 자동 · 한 번 누르면 30분, 드래그하면 그 길이만큼 · 날짜를 누르면 그 날 플래너로</div>
+          <div class="hint" style="margin-bottom:14px">플래너에서 칠한 Do와 [ 글자 ], 통계에 적은 수면시간·집중시간·낭비시간은 자동으로 들어와요 · [ 수면 ]이라고 적은 글자는 그 시간대가 수면 블록 · 글자 없이 수면시간만 적으면 그 시간만큼 그 날 첫 활동 직전까지 거꾸로 칠하고(없으면 07:00 기상), 새벽 4시 전 부분은 전날 행 끝에 보여요 · 자동 수면 블록을 펜이나 지우개로 건드리면 그 날은 손으로 고친 대로(합계는 통계에 적은 값 그대로), 자동 수면이 있던 빈 자리를 지우개로 한 번 누르면 다시 자동 · 한 번 누르면 30분, 드래그하면 그 길이만큼 · 날짜를 누르면 그 날 플래너로</div>
           <div class="tb-body" id="tbBody"></div>
           <span id="tbPopHome" hidden><div class="tb-lpop" id="tbLpop" hidden role="dialog" aria-label="글자 라벨">
             <div class="row" style="gap:6px"><input type="time" id="tbLs" step="600" aria-label="시작 시각"><span class="hint">~</span><input type="time" id="tbLe" step="600" aria-label="끝 시각"></div>
@@ -1585,7 +1588,7 @@ input.td-add:focus{border-bottom-style:solid}
       base.note = saved.note || '';
       base.diary = saved.diary || '';
       base.colors = saved.colors && typeof saved.colors === 'object' ? saved.colors : {};
-      base.labels = Array.isArray(saved.labels) ? saved.labels.filter(L => L && L.text && L.e > L.s).map(L => ({side:L.side==='plan'?'plan':'do', s:+L.s, e:+L.e, text:String(L.text).slice(0,20)})) : [];
+      base.labels = Array.isArray(saved.labels) ? saved.labels.filter(L => L && L.text && L.e > L.s).map(L => ({side:L.side==='plan'?'plan':'do', s:+L.s, e:+L.e, text:String(L.text).slice(0,20), ...(L.w === true && L.side !== 'plan' ? {w:true} : {})})) : [];
       base.parking = Array.isArray(saved.parking) ? saved.parking.filter(x => x && x.text).map(x => ({text:String(x.text).slice(0,80), at:String(x.at||''), done:x.done === true, ...(x.removed === true ? {removed:true} : {})})) : [];
       base.ifthen = Array.isArray(saved.ifthen) ? saved.ifthen.filter(x => x && (x.if || x.then || x.time != null)).map(x => ({if:String(x.if||'').slice(0,60), then:String(x.then||'').slice(0,60), time:(x.time == null || isNaN(+x.time)) ? null : +x.time, kept:x.kept === true ? true : x.kept === false ? false : null})) : [];
       base.noFixed = saved.noFixed === true;
@@ -2183,10 +2186,30 @@ input.td-add:focus{border-bottom-style:solid}
     const [a, b] = [Math.min(selecting.a, selecting.b), Math.max(selecting.a, selecting.b)];
     for(let k=a; k<=b; k++){ const c = cellAt(selecting.side, k); if(c) c.classList.add('sel'); }
   }
+  // 통계 카드의 수면시간 옆: 오늘 밤잠으로 잡힌 [ 수면 ] 글자·칠한 수면
+  function updateSleepHint(){
+    const el = $('#sleepAuto'); if(!el) return; let m = 0;
+    try{ const pk = shiftIso(current, -1); m = Math.round(tbDayPart(tbSleepAll(data, loadTb(current.slice(0, 7)).days[current])) + tbNightPart(tbSleepAll(hasRecord(pk) ? load(pk) : null, loadTb(pk.slice(0, 7)).days[pk]))); }catch(e){}
+    el.textContent = m ? `[ 수면 ] 글자·칠한 수면 ${fmt(m)} · 직접 적으면 적은 값` : '';
+  }
   function renderLabels(){
+    updateSleepHint();
     const ov = $('#labels'); ov.innerHTML = '';
     (data.labels || []).forEach((L, idx) => {
       const rowFirst = Math.floor(L.s/60), rowLast = Math.min(HOURS.length-1, Math.floor((L.e-1)/60));
+      if(L.w){   // 낭비 글자: 가장 긴 줄의 노란 칸 위에 글자만
+        let best = rowFirst, bl = -1; for(let r = rowFirst; r <= rowLast; r++){ const len = Math.min(L.e, r*60+60) - Math.max(L.s, r*60); if(len > bl){ bl = len; best = r; } }
+        const rs = best*60, segS = Math.max(L.s, rs), segE = Math.min(L.e, rs+60);
+        const c0 = cellAt('do', best*SLOTS), cN = cellAt('do', best*SLOTS + SLOTS - 1); if(!c0 || !cN) return;
+        const rowW = cN.offsetLeft + cN.offsetWidth - c0.offsetLeft;
+        const el = document.createElement('div'); el.className = 'tlb wn';
+        el.style.left = (c0.offsetLeft + (segS-rs)/60*rowW) + 'px'; el.style.width = Math.max(14, (segE-segS)/60*rowW) + 'px';
+        el.style.top = (c0.offsetTop + 2) + 'px'; el.style.height = (c0.offsetHeight - 5) + 'px';
+        el.innerHTML = `<span class="tx">${escapeHtml(L.text)}</span>`;
+        el.title = `낭비 · ${L.text} ${minToTime(L.s)}~${minToTime(L.e)} · 글자를 누르면 수정`;
+        el.querySelector('.tx').onclick = ev => { ev.stopPropagation(); openWasteNote(L.s, L.e, idx); };
+        ov.appendChild(el); return;
+      }
       for(let r = rowFirst; r <= rowLast; r++){
         const rs = r*60, segS = Math.max(L.s, rs), segE = Math.min(L.e, rs+60);
         const c0 = cellAt(L.side, r*SLOTS), cN = cellAt(L.side, r*SLOTS + SLOTS - 1); if(!c0 || !cN) continue;
@@ -2252,7 +2275,7 @@ input.td-add:focus{border-bottom-style:solid}
     const L = idx != null ? data.labels[idx] : range;
     ledit = document.createElement('div'); ledit.className = 'ledit';
     ledit.innerHTML = `<input type="time" class="ls" step="60" aria-label="시작"><span class="tilde">~</span><input type="time" class="le" step="60" aria-label="끝">
-      <input type="text" class="lt" maxlength="20" placeholder="예) 운동, 점심, 이동">
+      <input type="text" class="lt" maxlength="20" placeholder="예) 운동, 점심, 이동, 수면">
       <button type="button" class="btn sm ok">넣기</button>${idx != null ? '<button type="button" class="ghost del">지우기</button>' : ''}<button type="button" class="ghost cancel">취소</button>`;
     const LS = ledit.querySelector('.ls'), LE = ledit.querySelector('.le'), inp = ledit.querySelector('.lt');
     LS.value = minToTime(L.s); LE.value = minToTime(L.e); inp.value = idx != null ? L.text : '';
@@ -2275,6 +2298,46 @@ input.td-add:focus{border-bottom-style:solid}
     placeEditor(ledit, L.side, L.s);
     inp.focus();
   }
+  // ---- 낭비 칸에 적는 글자: labels 안에 w:true로 저장 ([ ] 없이 노란 칸 위에 글자만) ----
+  const wasteCellAt = k => idOf(data.timeline[HOURS[Math.floor(k/SLOTS)]].do[k%SLOTS]) === WASTE_ID;
+  function clearWasteIn(s, e){ for(let k = Math.floor(s/SLOT_MIN); k <= Math.min(TOTAL-1, Math.floor((e-1)/SLOT_MIN)); k++){ if(wasteCellAt(k)) setCell(HOURS[Math.floor(k/SLOTS)], 'do', k%SLOTS, 0); } }
+  // 노란 칸이 하나도 안 남은 낭비 글자는 같이 지운다
+  function syncWasteNotes(){
+    const keep = (data.labels || []).filter(L => { if(!L.w) return true; for(let k = Math.floor(L.s/SLOT_MIN); k <= Math.min(TOTAL-1, Math.floor((L.e-1)/SLOT_MIN)); k++){ if(wasteCellAt(k)) return true; } return false; });
+    if(keep.length === (data.labels || []).length) return false; data.labels = keep; renderLabels(); return true;
+  }
+  // 낭비를 칠한 직후(또는 낭비 글자를 눌렀을 때): 무엇에 썼는지 바로 적고, 시간도 분 단위로 고치는 창
+  function openWasteNote(s, e, idx = null){
+    closeLabelEditor(); closePop();
+    const L = idx != null ? data.labels[idx] : null; if(L){ s = L.s; e = L.e; }
+    ledit = document.createElement('div'); ledit.className = 'ledit';
+    ledit.innerHTML = `<input type="text" class="lt" maxlength="20" placeholder="무엇에 썼나요? 예) 유튜브" aria-label="낭비한 내용"><input type="time" class="ls" step="60" aria-label="시작"><span class="tilde">~</span><input type="time" class="le" step="60" aria-label="끝">
+      <button type="button" class="btn sm ok">${L ? '고치기' : '넣기'}</button>${L ? '<button type="button" class="ghost del">글자 지우기</button>' : ''}<button type="button" class="ghost cancel">✕</button>`;
+    const LS = ledit.querySelector('.ls'), LE = ledit.querySelector('.le'), inp = ledit.querySelector('.lt');
+    LS.value = minToTime(s); LE.value = minToTime(e); inp.value = L ? L.text : '';
+    const apply = () => {
+      let s0 = timeToMin(LS.value), e0 = timeToMin(LE.value);
+      if(s0 === null || e0 === null){ toast('시간을 확인해 주세요'); return; }
+      if(e0 <= s0) e0 = LE.value === '04:00' ? DAY_MIN : e0 + 1440;
+      e0 = Math.min(DAY_MIN, e0); if(e0 <= s0){ toast('끝 시간이 시작보다 빨라요'); return; }
+      const text = inp.value.trim().slice(0, 20);
+      pushHistory();
+      if(s0 !== s || e0 !== e){ clearWasteIn(s, e); paintRange(data.timeline, 'do', s0, e0, WASTE_ID); }
+      const others = (data.labels || []).filter(x => x !== L && !(x.w && x.s < e0 && x.e > s0));   // 같은 자리의 옛 낭비 글자는 새 글자로 바꾼다
+      if(text) others.push({side:'do', s:s0, e:e0, text, w:true});
+      else if(!L) others.length = 0, others.push(...(data.labels || []));   // 글자 없이 넣기: 글자는 그대로 두고 시간만
+      data.labels = others;
+      syncWasteNotes(); closeLabelEditor(); renderLabels(); updateSums();
+      if(!dropHistoryIfSame()) queueSave();
+      toast(text ? `낭비 · ${text} ${minToTime(s0)}~${minToTime(e0)} (${fmt(e0-s0)})` : `낭비 · ${minToTime(s0)}~${minToTime(e0)} (${fmt(e0-s0)})`);
+    };
+    ledit.querySelector('.ok').onclick = apply;
+    ledit.querySelectorAll('input').forEach(f => f.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); apply(); } else if(ev.key === 'Escape'){ closeLabelEditor(); } ev.stopPropagation(); });
+    ledit.querySelector('.cancel').onclick = closeLabelEditor;
+    const del = ledit.querySelector('.del'); if(del) del.onclick = () => { pushHistory(); data.labels = data.labels.filter(x => x !== L); closeLabelEditor(); renderLabels(); queueSave(); toast('낭비 글자를 지웠어요 · 노란 칸은 그대로'); };
+    placeEditor(ledit, 'do', s);
+    inp.focus();
+  }
   // 드래그로 칠한 뒤, 시작·끝을 분 단위로 고치는 작은 창
   function openRangeAdjust(side, k0, k1, id){
     closeLabelEditor();
@@ -2292,6 +2355,7 @@ input.td-add:focus{border-bottom-style:solid}
       pushHistory();
       for(let k=k0; k<=k1; k++){ const h = HOURS[Math.floor(k/SLOTS)], i = k%SLOTS; if(idOf(data.timeline[h][side][i]) === id) setCell(h, side, i, 0); }
       paintRange(data.timeline, side, s0, e0, id);
+      syncWasteNotes();
       dropHistoryIfSame(); queueSave(); updateSums(); closeLabelEditor();
       toast(`${taskLabel(id)} · ${minToTime(s0)}~${minToTime(e0)} (${fmt(e0-s0)})`);
     };
@@ -2325,8 +2389,9 @@ input.td-add:focus{border-bottom-style:solid}
   });
   const endDrag = () => {
     if(selecting){ const [a, b] = [Math.min(selecting.a, selecting.b), Math.max(selecting.a, selecting.b)]; const side = selecting.side; selecting = null; showSel(); openLabelEditor(null, {side, s:a*SLOT_MIN, e:(b+1)*SLOT_MIN}); return; }
-    if(!dragging) return; dragging = false; if(dirty) queueSave(); else dropHistoryIfSame(); updateSums();
-    if(dirty && paintMode && drag) openRangeAdjust(drag.side, drag.k0, drag.k1, paintMode);
+    if(!dragging) return; dragging = false; if(dirty){ syncWasteNotes(); queueSave(); } else dropHistoryIfSame(); updateSums();
+    if(dirty && paintMode === WASTE_ID && drag) openWasteNote(drag.k0*SLOT_MIN, (drag.k1+1)*SLOT_MIN);
+    else if(dirty && paintMode && drag) openRangeAdjust(drag.side, drag.k0, drag.k1, paintMode);
     drag = null;
   };
   grid.addEventListener('pointerup', endDrag); grid.addEventListener('pointercancel', endDrag);
@@ -2375,6 +2440,7 @@ input.td-add:focus{border-bottom-style:solid}
   twoStep($('#clearBlocks'), '칸 비우기', '한 번 더 누르면 비워져요', () => {
     pushHistory();
     HOURS.forEach(h => { data.timeline[h].plan = Array(SLOTS).fill(0); data.timeline[h].do = Array(SLOTS).fill(0); });
+    data.labels = (data.labels || []).filter(L => !L.w);
     renderGrid(); queueSave();
   });
 
@@ -2785,11 +2851,12 @@ input.td-add:focus{border-bottom-style:solid}
     const avgOf = arr => arr.length ? Math.round(arr.reduce((a,x) => a + x.min, 0)/arr.length) : null;
     const hiAvg = avgOf(hiDays), loAvg = avgOf(loDays);
     html.push(tile('평균 만족도', sats.length ? `${avgSat.toFixed(1)} / 5` : '-', sats.length ? (hiAvg !== null && loAvg !== null ? `만족한 날(4~5) 평균 ${fmt(hiAvg)} · 아쉬운 날(1~2) ${fmt(loAvg)}` : `${sats.length}일 기록`) : '통계의 만족도를 눌러 보세요'));
-    const sleeps = rec.map(x => parseHoursStr(x.rec.stats?.sleep)).filter(v => v);
+    const sleepOf = new Map(rec.map(x => [x, daySleepMin(x.key, x.rec)]));
+    const sleeps = rec.map(x => sleepOf.get(x)).filter(v => v);
     const avgSleep = sleeps.length ? Math.round(sleeps.reduce((a,b) => a+b, 0)/sleeps.length) : 0;
-    const wellSlept = rec.filter(x => (parseHoursStr(x.rec.stats?.sleep) || 0) >= 420), shortSlept = rec.filter(x => { const v = parseHoursStr(x.rec.stats?.sleep); return v && v < 420; });
+    const wellSlept = rec.filter(x => (sleepOf.get(x) || 0) >= 420), shortSlept = rec.filter(x => { const v = sleepOf.get(x); return v && v < 420; });
     const wsA = avgOf(wellSlept), ssA = avgOf(shortSlept);
-    html.push(tile('평균 수면', sleeps.length ? fmt(avgSleep) : '-', sleeps.length ? (wsA !== null && ssA !== null ? `7시간 이상 잔 날 ${fmt(wsA)} · 미만 ${fmt(ssA)}` : `${sleeps.length}일 기록`) : '수면시간을 적으면 공부시간과 비교해요'));
+    html.push(tile('평균 수면', sleeps.length ? fmt(avgSleep) : '-', sleeps.length ? (wsA !== null && ssA !== null ? `7시간 이상 잔 날 ${fmt(wsA)} · 미만 ${fmt(ssA)}` : `${sleeps.length}일 기록`) : '수면시간을 적거나 [ 수면 ] 글자를 넣으면 공부시간과 비교해요'));
     // 날마다: 통계에 적은 값이 있으면 그 값, 없으면 칠한 낭비 (타임블록과 같은 기준)
     let wasted = 0, wPaint = 0, wStat = 0; rec.forEach(x => { const v = tbRecNum(x.rec, 'wasted'); if(v != null){ wasted += v; wStat++; } else { const t = tally(x.rec).wasted; wasted += t; if(t) wPaint++; } });
     html.push(tile('낭비시간', fmt(wasted), wasted ? [wPaint ? `칠한 날 ${wPaint}일` : '', wStat ? `통계에 적은 날 ${wStat}일` : ''].filter(Boolean).join(' · ') : '낭비 버튼으로 Do 칸을 칠하면 집계돼요'));
@@ -3296,6 +3363,7 @@ input.td-add:focus{border-bottom-style:solid}
         for(let r = rFirst; r <= rLast; r++){
           const rs = r*60, s0 = Math.max(Lb.s, rs), e0 = Math.min(Lb.e, rs+60);
           const xa = x0 + (s0-rs)/60*6*cellW, xb = x0 + (e0-rs)/60*6*cellW, y = gridTop + r*rowH;
+          if(Lb.w){ if(r === Math.floor((rFirst + rLast)/2)){ ctx.fillStyle = '#202020'; ctx.font = `bold 7.5px ${PF}`; ctx.fillText(fitText(ctx, Lb.text, xb-xa-4), (xa+xb)/2, y+rowH/2); } continue; }
           ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(xa+.5, y+2, xb-xa-1, rowH-4);
           ctx.fillStyle = PC.text; ctx.font = `bold 9px ${PF}`;
           if(r === rFirst) ctx.fillText('[', xa+3, y+rowH/2); if(r === rLast) ctx.fillText(']', xb-3, y+rowH/2);
@@ -3975,7 +4043,18 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   // 플래너 통계에 적은 수치(수면시간·실제 집중시간·낭비시간)를 분으로. 없거나 5분 미만이면 null
   function tbRecNum(rec, f){ const v = parseHoursStr(rec?.stats?.[f]); if(v == null || v <= 0) return null; const r = Math.min(DAY_MIN, Math.round(v)); return Math.round(r/10)*10 ? r : null; }
   const tbOff = extra => !!(extra?.off || []).includes('sleep');
-  const TB_SLEEPY = /수면|잠|취침|sleep/i;
+  // 수면으로 읽는 글자: 수면·취침·낮잠·늦잠·꿀잠·sleep 이 들어 있거나, '잠' '잠자기'처럼 잠 자체인 것 ('잠깐 산책' 같은 건 아님)
+  const TB_SLEEPY = {test:t => { t = String(t || '').trim(); return /수면|취침|낮잠|늦잠|꿀잠|sleep/i.test(t) || /^잠(자기|자는\s?중|듦)?$/.test(t); }};
+  // 플래너 Do 쪽에 [ 수면 ]이라고 적은 글자 → 수면 구간 (낭비 글자는 제외)
+  function tbLabelSleep(rec){ return (Array.isArray(rec?.labels) ? rec.labels : []).filter(L => L && L.side === 'do' && !L.w && TB_SLEEPY.test(L.text)).map(L => [Math.max(0, +L.s), Math.min(DAY_MIN, +L.e)]).filter(r => r[1] > r[0]); }
+  function tbMerge(a){ const r = (a || []).filter(x => x[1] > x[0]).map(x => [x[0], x[1]]).sort((p, q) => p[0] - q[0]); const out = []; r.forEach(x => { const l = out[out.length-1]; if(l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else out.push(x); }); return out; }
+  const tbSleepAll = (rec, extra) => tbMerge([...(extra?.sleep || []), ...tbLabelSleep(rec)]);   // 칠한 수면 ∪ [ 수면 ] 글자
+  // 그 날의 수면(분): 통계에 적은 값 → 없으면 칠한 수면과 [ 수면 ] 글자 (19시 전은 그 날 행, 19시 이후는 전날 행)
+  function daySleepMin(key, rec){
+    const v = tbRecNum(rec, 'sleep'); if(v != null) return v;
+    const pk = shiftIso(key, -1);
+    return Math.round(tbDayPart(tbSleepAll(rec, loadTb(key.slice(0, 7)).days[key])) + tbNightPart(tbSleepAll(tbRec(pk), loadTb(pk.slice(0, 7)).days[pk])));
+  }
   const TB_NIGHT = 900;   // 19:00. 이 시각 이후에 칠한 수면은 다음 날의 밤잠으로 센다 (밤잠은 04:00 행 경계를 넘으므로)
   const tbDayPart = a => (a || []).reduce((t, [s, e]) => t + Math.max(0, Math.min(e, TB_NIGHT) - s), 0);
   const tbNightPart = a => (a || []).reduce((t, [s, e]) => t + Math.max(0, e - Math.max(s, TB_NIGHT)), 0);
@@ -3986,12 +4065,12 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   }
   // 공부·낭비·수면: 통계에 적은 값이 있으면 그 값, 없으면 칠한 칸으로 계산
   // (공부 = 플래너 Do · 낭비 = NOT TO DO ∪ 여기서 칠한 낭비 · 수면 = 이 행의 19시 전 수면 + 전날 행의 19시 이후 수면)
-  function tbDayStats(key, rec, extra, prevExtra){
+  function tbDayStats(key, rec, extra, prev){
     let study = 0; const noRuns = [];
     tbDoRuns(rec).forEach(r => { if(isWasteId(r.id)) noRuns.push([r.s, r.e]); else study += r.e - r.s; });
     const sum = a => (a || []).reduce((t, [s, e]) => t + (e - s), 0);
     const rs = tbRecNum(rec, 'do'), rw = tbRecNum(rec, 'wasted'), rsl = tbRecNum(rec, 'sleep');
-    return {study:rs != null ? rs : Math.round(study), waste:rw != null ? rw : tbUnionSum([...noRuns, ...(extra?.waste || [])]), sleep:rsl != null ? rsl : tbDayPart(extra?.sleep) + tbNightPart(prevExtra?.sleep), free:sum(extra?.free), fixed:fixedMinutes(key, rec), src:{study:rs != null, waste:rw != null, sleep:rsl != null}};
+    return {study:rs != null ? rs : Math.round(study), waste:rw != null ? rw : tbUnionSum([...noRuns, ...(extra?.waste || [])]), sleep:rsl != null ? rsl : Math.round(tbDayPart(tbSleepAll(rec, extra)) + tbNightPart(tbSleepAll(prev?.rec, prev?.extra))), free:sum(extra?.free), fixed:fixedMinutes(key, rec), src:{study:rs != null, waste:rw != null, sleep:rsl != null}};
   }
   const tbActLabel = L => L && L.side === 'do' && !TB_SLEEPY.test(String(L.text || '')) && !(+L.s <= 0 && +L.e >= DAY_MIN);   // 수면 글자·하루 종일 글자는 활동으로 안 본다
   // 그 날 첫 활동 시각(04:00 기준 분): 14시 전에 시작한 플래너 Do·[ 글자 ]·고정 시간표(수면 제외)·여기서 칠한 낭비/휴식 중 가장 이른 것.
@@ -4036,8 +4115,8 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   function tbEdgesOf(x, prev){
     if(x.auto) return x.auto.assumed ? {wake:null, bed:null, assumed:true} : {wake:x.auto.wake, bed:x.auto.bed};
     let wake = null, bed = null;
-    const first = (x.extra?.sleep || []).find(r => r[0] < 480 && (r[0] === 0 || r[1] - r[0] >= 120));
-    const late = [...(prev?.extra?.sleep || [])].reverse().find(r => r[0] >= TB_NIGHT && r[1] >= DAY_MIN - 10);
+    const first = tbSleepAll(x.rec, x.extra).find(r => r[0] < 480 && (r[0] === 0 || r[1] - r[0] >= 120));
+    const late = [...tbSleepAll(prev?.rec, prev?.extra)].reverse().find(r => r[0] >= TB_NIGHT && r[1] >= DAY_MIN - 10);
     if(first) wake = first[1];
     if(late && (!first || first[0] === 0)) bed = late[0] - DAY_MIN; else if(first && first[0] > 0) bed = first[0];
     return {wake, bed};
@@ -4049,10 +4128,11 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     const sat = rec ? (+rec.stats?.satisfaction || 0) : 0;
     let blocks = '';
     const fx = fixedSlotsFor(key, rec); if(fx) fixedRuns(fx).forEach(r => { blocks += `<i class="tb-b fx" style="left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(r.label)} ${minToTime(r.s)}~${minToTime(r.e)} · 고정 시간표">${(r.e - r.s) >= 50 ? escapeHtml(r.label) : ''}</i>`; });
+    tbLabelSleep(rec).forEach(([s, e]) => { blocks += `<i class="tb-b lay" style="--c:${tbColor('sleep')};left:${tbPct(s)};width:${tbPctW(s, e)}" title="수면 ${minToTime(s)}~${minToTime(e)} · 플래너에 적은 [ 수면 ] 글자"></i>`; });
     if(x.sl) x.sl.parts.forEach(q => { blocks += `<i class="tb-b lay auto" style="--c:${tbColor('sleep')};left:${tbPct(q.s)};width:${tbPctW(q.s, q.e)}" title="${escapeHtml(q.t)} · 자동 배치, 펜이나 지우개로 고칠 수 있어요"></i>`; });
     TB_LAYERS.forEach(l => (extra?.[l] || []).forEach(([s, e]) => { blocks += `<i class="tb-b lay" style="--c:${tbColor(l)};left:${tbPct(s)};width:${tbPctW(s, e)}" title="${TB_NAMES[l]} ${minToTime(s)}~${minToTime(e)}"></i>`; }));
     if(rec) tbDoRuns(rec).forEach(r => { blocks += `<i class="tb-b do" style="--c:${tbRecColor(rec, r.id)};left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(tbRecLabel(rec, r.id))} ${minToTime(r.s)}~${minToTime(r.e)}${r.id === WASTE_ID ? '' : isWasteId(r.id) ? ' · NOT TO DO (낭비)' : ''} · 누르면 플래너로"></i>`; });
-    if(rec && Array.isArray(rec.labels)) rec.labels.forEach((L, i) => { if(L.side !== 'do') return; blocks += `<button type="button" class="tb-lab${(L.e - L.s) < 50 ? ' tiny' : ''}" data-i="${i}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}" title="[ ${escapeHtml(L.text)} ] ${minToTime(L.s)}~${minToTime(L.e)} · 누르면 수정"><span class="br">[</span><span class="tx">${escapeHtml(L.text)}</span><span class="br">]</span></button>`; });
+    if(rec && Array.isArray(rec.labels)) rec.labels.forEach((L, i) => { if(L.side !== 'do') return; if(L.w){ blocks += `<span class="tb-lab wn${(L.e - L.s) < 50 ? ' tiny' : ''}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}"><span class="tx">${escapeHtml(L.text)}</span></span>`; return; } blocks += `<button type="button" class="tb-lab${(L.e - L.s) < 50 ? ' tiny' : ''}" data-i="${i}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}" title="[ ${escapeHtml(L.text)} ] ${minToTime(L.s)}~${minToTime(L.e)} · 누르면 수정"><span class="br">[</span><span class="tx">${escapeHtml(L.text)}</span><span class="br">]</span></button>`; });
     const ticks = [0, 1, 2, 3, 4].map(i => `<s style="left:${10 + i*20}%"></s>`).join('');
     return `<div class="${cls}" data-date="${key}">
       <button type="button" class="tb-d" data-date="${key}" title="${m+1}월 ${d}일 플래너 열기" aria-label="${m+1}월 ${d}일 ${DOW[dow]}요일 플래너 열기"><b>${d}</b><small>${DOW[dow]}</small></button>
@@ -4088,7 +4168,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     const recDays = past.filter(x => x.st.study > 0).length;
     const nRec = f => past.filter(x => x.st.src?.[f]).length;
     $('#tbKpis').innerHTML = tbKpi('공부', fmt(study), recDays ? `공부한 ${recDays}일 · 하루 ${fmt(Math.round(study/recDays/10)*10)}${nRec('study') ? ` · 통계값 ${nRec('study')}일` : ''}` : '플래너 Do에 칠하거나 통계에 적은 시간')
-      + tbKpi('수면 평균', sleepAvg ? fmt(sleepAvg) : '-', sl.length ? `${sl.length}일 기준${nRec('sleep') ? ` · 통계값 ${nRec('sleep')}일` : ''}` : '플래너 통계의 수면시간이 자동으로 들어와요')
+      + tbKpi('수면 평균', sleepAvg ? fmt(sleepAvg) : '-', sl.length ? `${sl.length}일 기준${nRec('sleep') ? ` · 통계값 ${nRec('sleep')}일` : ''}` : '통계의 수면시간이나 [ 수면 ] 글자가 자동으로 들어와요')
       + tbKpi('낭비', fmt(waste), past.length ? `지난 ${past.length}일 평균 ${fmt(Math.round(waste/past.length))} · ${nRec('waste') === past.length ? '통계에 적은 값' : nRec('waste') ? `통계값 ${nRec('waste')}일 · 나머지는 칠한 낭비` : '플래너·여기서 칠한 낭비'}` : '')
       + tbKpi('휴식·개인', fmt(free), free ? `지난 ${past.length}일 평균 ${fmt(Math.round(free/past.length))}` : '휴식·개인 펜으로 칠한 시간');
     const edges = past.map(x => tbEdgesOf(x, days[days.indexOf(x) - 1] || tbPrv)); const nAss = edges.filter(e => e.assumed).length; const assT = nAss ? ` · 기상을 가정한 ${nAss}일 제외` : '';
@@ -4120,9 +4200,10 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     const body = $('#tbBody'), sl = ($('.tb-scroll', body) || {scrollLeft:0}).scrollLeft;
     body.classList.toggle('painting', tbPen !== 'none');
     const pd = new Date(y, m, 0), pk = iso(pd), prv = {key:pk, rec:tbRec(pk), extra:loadTb(monthKeyOf(pd)).days[pk]};
-    const days = []; for(let d = 1; d <= dim; d++){ const key = iso(new Date(y, m, d)); const rec = tbRec(key); const extra = tb.days[key]; days.push({d, key, rec, extra, st:tbDayStats(key, rec, extra, (days[d-2] || prv).extra), fut:key > todayIso}); }
+    const days = []; for(let d = 1; d <= dim; d++){ const key = iso(new Date(y, m, d)); const rec = tbRec(key); const extra = tb.days[key]; days.push({d, key, rec, extra, st:tbDayStats(key, rec, extra, days[d-2] || prv), fut:key > todayIso}); }
     const nd = new Date(y, m+1, 1), nk = iso(nd), nxt = {key:nk, rec:tbRec(nk), extra:loadTb(monthKeyOf(nd)).days[nk], fut:nk > todayIso};
-    [...days, nxt].forEach((x, i) => { const p = i ? (days[i-1] || prv) : prv; x.autoRaw = x.fut ? null : tbAutoSleep(x.key, x.rec, x.extra, p); x.auto = tbOff(x.extra) ? null : x.autoRaw; });
+    [...days, nxt].forEach((x, i) => { const p = i ? (days[i-1] || prv) : prv; const lab = tbDayPart(tbLabelSleep(x.rec)) > 0 || tbNightPart(tbLabelSleep(p.rec)) > 0;   // [ 수면 ] 글자가 있는 밤은 추정하지 않고 글자대로
+      x.autoRaw = x.fut || lab ? null : tbAutoSleep(x.key, x.rec, x.extra, p); x.auto = tbOff(x.extra) ? null : x.autoRaw; });
     days.forEach((x, i) => { x.sl = tbEffSleep(x, days[i+1] || nxt); });
     tbDays = days; tbNxt = nxt; tbPrv = prv;
     const halves = [{id:'h1', from:1, to:Math.min(15, dim)}, {id:'h2', from:16, to:dim}].filter(h => h.to >= h.from);
