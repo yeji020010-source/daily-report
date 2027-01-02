@@ -775,6 +775,25 @@ input.td-add:focus{border-bottom-style:solid}
 .md-c.hl .md-hl{color:var(--text)}
 @media (hover:none){ .md-hl{opacity:1} }
 /* 버킷리스트 */
+.note a,.hint a{color:inherit; text-decoration:underline; text-underline-offset:3px}
+.yg-motto{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:14px 18px; background:var(--soft); border-radius:14px; margin-bottom:16px; cursor:text}
+.yg-motto .lbl{font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap}
+.yg-motto input{flex:1 1 220px; min-width:0; background:transparent; border:0; font-size:18px; font-weight:700; letter-spacing:-0.03em; color:var(--text); padding:4px 2px; border-radius:0}
+.yg-motto input::placeholder{font-weight:400; color:var(--muted)}
+.yg-row{display:grid; grid-template-columns:26px 22px minmax(0,1fr) auto auto; column-gap:8px; align-items:center; padding:9px 0 7px; border-bottom:1px dashed var(--line)}
+.yg-row .no{font-size:12px; color:var(--muted); text-align:right}
+.yg-row .ck{position:relative; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--muted); background:transparent; color:var(--bg); font-size:11px; padding:0; line-height:1}
+.yg-row.doing .ck{border-color:var(--text); background:linear-gradient(90deg, var(--text) 50%, transparent 50%)}
+.yg-row.done .ck{background:var(--text); border-color:var(--text)}
+.yg-row input{min-width:0; width:100%; background:transparent; border:0; font-size:15px; font-weight:600; padding:4px 2px; color:var(--text); border-radius:0}
+.yg-row input.yg-how{grid-column:3 / -1; font-size:12px; font-weight:400; color:var(--muted); padding:2px 2px 4px}
+.yg-row input.yg-how::placeholder{color:var(--muted); opacity:.55}
+.yg-row.done input:not(.yg-how){text-decoration:line-through; color:var(--muted)}
+.yg-row .st{font-size:10px; color:var(--muted); white-space:nowrap}
+.yg-row.doing .st{color:var(--text); font-weight:700}
+.yg-row:hover .td-act,.yg-row:focus-within .td-act{opacity:1}
+@media (hover:none){ .yg-row .ck::before{content:""; position:absolute; inset:-6px} }
+@media (max-width:560px){ .yg-row{grid-template-columns:22px 22px minmax(0,1fr) auto} .yg-row input.yg-how{grid-column:3; grid-row:2} .yg-row .td-act{grid-column:4; grid-row:2} }
 .bk-list{columns:2; column-gap:32px}
 .bk-row{display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); break-inside:avoid}
 .bk-row .no{width:26px; font-size:12px; color:var(--muted); text-align:right; flex:none}
@@ -912,6 +931,10 @@ input.td-add:focus{border-bottom-style:solid}
     </nav>
     <div class="nav-label" style="margin-top:28px"><span>계획 세우기</span></div>
     <nav id="navGoal">
+      <button data-go="ygoal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
+        올해 목표
+      </button>
       <button data-go="yearlog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="2.5"/></svg>
         연간 로그
@@ -957,7 +980,7 @@ input.td-add:focus{border-bottom-style:solid}
         <button data-go="week" aria-pressed="false">주간</button>
         <button data-go="month" aria-pressed="false">월간</button>
       </div>
-      <select class="more-sel" id="moreSel" aria-label="다른 화면"><option value="">더보기…</option><option value="tblock">타임블록</option><option value="fixed">고정 시간표</option><option value="future">퓨처셀프 맵</option><option value="habits">습관 트래커</option><option value="yearlog">연간 로그</option><option value="mandala">만다라트</option><option value="bucket">버킷리스트</option><option value="mplan">월간 계획</option><option value="wplan">주간 계획</option><option value="print">인쇄용 양식</option><option value="import">사진으로 옮겨 적기</option></select>
+      <select class="more-sel" id="moreSel" aria-label="다른 화면"><option value="">더보기…</option><option value="tblock">타임블록</option><option value="fixed">고정 시간표</option><option value="future">퓨처셀프 맵</option><option value="habits">습관 트래커</option><option value="ygoal">올해 목표</option><option value="yearlog">연간 로그</option><option value="mandala">만다라트</option><option value="bucket">버킷리스트</option><option value="mplan">월간 계획</option><option value="wplan">주간 계획</option><option value="print">인쇄용 양식</option><option value="import">사진으로 옮겨 적기</option></select>
       <button class="ghost" id="themeBtn">어두운 화면</button>
     </header>
 
@@ -1307,6 +1330,21 @@ input.td-add:focus{border-bottom-style:solid}
       </div>
 
       <!-- ================= 연간 로그 (Year Log) ================= -->
+      <!-- ================= 올해 목표 ================= -->
+      <div class="view" id="view-ygoal">
+        <section class="card">
+          <div class="m-head">
+            <div class="m-title"><span id="ygTitle"></span><div class="hint" id="ygSub" style="font-weight:400;margin-top:4px"></div></div>
+            <div class="m-nav"><button class="chip" id="ygCopy" hidden></button><button class="iconbtn" id="ygPrev" aria-label="지난 해">←</button><button class="chip" id="ygThis">올해</button><button class="iconbtn" id="ygNext" aria-label="다음 해">→</button></div>
+          </div>
+          <label class="yg-motto"><span class="lbl">올해의 한 문장</span><input type="text" class="yg-in" id="ygMotto" maxlength="60" placeholder="예) 꾸준함으로 증명하는 해"></label>
+          <div class="yg-list" id="ygList"></div>
+          <div class="ht-add"><input type="text" id="ygNew" maxlength="80" placeholder="올해 이루고 싶은 목표를 적고 Enter"><button class="btn sm" id="ygAdd">추가</button></div>
+          <div class="hint" style="margin-top:10px">동그라미를 누르면 아직 → 진행 중 → 이룸 · 목표 아래 줄에는 어떻게·언제까지 · 줄 오른쪽의 ↑↓✕로 순서 바꾸기·지우기 · ⌘Z로 되돌리기</div>
+        </section>
+        <section class="card"><div class="card-head"><h2>쓰는 법</h2></div><div class="note" style="font-size:13px;color:var(--text);line-height:1.8"><b>1.</b> 올해가 끝났을 때 "이건 해냈다"고 말하고 싶은 것을 적어요. 맨 위 한 문장에는 올해를 한마디로 줄인 다짐을 적어요.<br><b>2.</b> 목표 아래 줄에 <b>어떻게 · 언제까지</b>를 적어 두면 막연한 바람이 계획이 돼요. (예: 토익 900 → 매일 LC 1세트, 6월 시험까지)<br><b>3.</b> 아직 이루지 못한 목표는 <a href="#mplan">월간 계획</a>과 <a href="#wplan">주간 계획</a>의 "올해 꼭" 줄에 칩으로 나와요. 칩을 누르면 그 주 할 일로 바로 들어가요.<br><b>4.</b> 삶의 영역별로 더 잘게 나누고 싶으면 <a href="#mandala">만다라트</a>를, 문득 떠오른 바람은 <a href="#bucket">버킷리스트</a>를 쓰세요.</div></section>
+      </div>
+
       <div class="view" id="view-yearlog">
         <section class="card">
           <div class="m-head">
@@ -1358,7 +1396,7 @@ input.td-add:focus{border-bottom-style:solid}
             <div class="m-title"><span id="mpTitle"></span><div class="hint" id="mpSub" style="font-weight:400;margin-top:4px"></div></div>
             <div class="m-nav"><button class="iconbtn" id="mpPrev" aria-label="지난 달">←</button><button class="chip" id="mpThis">이번 달</button><button class="iconbtn" id="mpNext" aria-label="다음 달">→</button></div>
           </div>
-          <div class="pl-strip"><div class="lbl">올해 꼭 <small>만다라트 강조 · 누르면 이번 주 칸에</small></div><div class="goal-chips" id="mpGoals"></div></div>
+          <div class="pl-strip"><div class="lbl">올해 꼭 <small>올해 목표 · 만다라트 강조 · 누르면 이번 주 칸에</small></div><div class="goal-chips" id="mpGoals"></div></div>
           <div class="pl-strip"><div class="lbl">이 달 일정 <small>연간 로그 · D-day</small></div><div class="ev-chips" id="mpEvents"></div></div>
           <div class="sec-lbl">● TO DO</div>
           <div class="mp-rows" id="mpRows"></div>
@@ -1376,7 +1414,7 @@ input.td-add:focus{border-bottom-style:solid}
             <div class="m-nav"><button class="chip" id="wpMonth">이 달 계획</button><button class="iconbtn" id="wpPrev" aria-label="지난 주">←</button><button class="chip" id="wpThis">이번 주</button><button class="iconbtn" id="wpNext" aria-label="다음 주">→</button></div>
           </div>
           <div class="pl-strip"><div class="lbl">월간 계획에서 <small>이 주 칸에 적어 둔 일</small></div><div class="from-list" id="wpFrom"></div></div>
-          <div class="pl-strip"><div class="lbl">올해 꼭 <small>만다라트 강조 · 누르면 이번 주 목표에</small></div><div class="goal-chips" id="wpGoalChips"></div></div>
+          <div class="pl-strip"><div class="lbl">올해 꼭 <small>올해 목표 · 만다라트 강조 · 누르면 이번 주 목표에</small></div><div class="goal-chips" id="wpGoalChips"></div></div>
           <div class="sec-lbl">● 이번 주 목표</div>
           <div class="wp-goals" id="wpGoals"></div>
           <div class="sec-lbl" style="margin-top:22px">● 요일별</div>
@@ -1647,6 +1685,7 @@ input.td-add:focus{border-bottom-style:solid}
     titles: {get:() => clone(titles), set:v => { titles = v; saveTitles(); }, render:() => { typingEl = null; applyTitles(currentView(), true); }},
     mandala:{get:ref => { const y = ref ? ref.y : mandYear; return {y, v:clone(loadMand(y))}; }, set:v => { saveMand(v.y, normMand(v.v)); mandYear = v.y; mand = null; }, render:() => { const cv = currentView(); if(cv === 'mandala') renderMandala(); else if(cv === 'mplan') renderMplan(); else if(cv === 'wplan') renderWplan(); }},
     bucket: {get:() => clone(bucket), set:v => { bucket = normBucket(v); saveBucket(); }, render:() => { if(currentView() === 'bucket') renderBucket(); }},
+    ygoal:  {get:ref => { const y = ref ? ref.y : ygYear; return {y, v:clone(loadYg(y))}; }, set:v => { saveYg(v.y, normYg(v.v)); ygYear = v.y; yg = null; }, render:() => { const cv = currentView(); if(cv === 'ygoal') renderYgoal(); else if(cv === 'mplan') renderMplan(); else if(cv === 'wplan') renderWplan(); }},
     yearlog:{get:ref => { const y = ref ? ref.y : ylogYear; return {y, v:clone(loadYlog(y))}; }, set:v => { saveYlog(v.y, normEvents(v.v)); ylogYear = v.y; ylEdit = null; }, render:() => { const cv = currentView(); if(cv === 'yearlog') renderYlog(); else if(cv === 'month') renderMonth(); else if(cv === 'mplan') renderMplan(); else if(cv === 'wplan') renderWplan(); renderDayEvents(); }},
     mplan:  {get:ref => { const k = ref ? ref.k : mpKey(); return {k, v:clone(loadMplan(k))}; }, set:v => { saveMplan(v.k, v.v); const [y, m] = v.k.split('-').map(Number); mplanCursor = new Date(y, m-1, 1); }, render:() => { if(currentView() === 'mplan') renderMplan(); }},
     wplan:  {get:ref => { const k = ref ? ref.k : wpKey(); return {k, v:clone(loadWplan(k))}; }, set:v => { saveWplan(v.k, v.v); wplanCursor = mondayOf(fromIso(v.k)); }, render:() => { if(currentView() === 'wplan') renderWplan(); }},
@@ -1671,7 +1710,7 @@ input.td-add:focus{border-bottom-style:solid}
     updateHistoryBtns();
   }
   function updateHistoryBtns(){}
-  const STORE_NAMES = {day:'플래너', future:'퓨처셀프 맵', habits:'습관 트래커', fixed:'고정 시간표', week:'주간 회고', month:'월말 회고', ddays:'D-day', titles:'제목', mandala:'만다라트', bucket:'버킷리스트', yearlog:'연간 로그', mplan:'월간 계획', wplan:'주간 계획', tblock:'타임블록'};
+  const STORE_NAMES = {day:'플래너', future:'퓨처셀프 맵', habits:'습관 트래커', fixed:'고정 시간표', week:'주간 회고', month:'월말 회고', ddays:'D-day', titles:'제목', mandala:'만다라트', bucket:'버킷리스트', ygoal:'올해 목표', yearlog:'연간 로그', mplan:'월간 계획', wplan:'주간 계획', tblock:'타임블록'};
   function applyEntry(e){ typingEl = null; const S = STORES[e.store]; S.set(clone(e.snap)); S.render(); updateHistoryBtns(); }
   function applySnapshot(snap){ applyEntry({store:'day', snap}); }
   function undo(){
@@ -1689,12 +1728,13 @@ input.td-add:focus{border-bottom-style:solid}
   let typingEl = null;   // (pushHistoryFor보다 앞에 선언되어야 함: 함수는 나중에 호출되므로 문제 없음)
   function storeOfField(el){
     if(!el || !el.matches) return null;
-    if(el.id === 'restoreText' || el.id === 'parkIn' || el.id === 'hNew' || el.id === 'fxCustom' || el.classList.contains('hren') || el.closest('.ledit, .tpop, .cpop, #ylEdit, .tb-lpop') || el.classList.contains('tb-memo') || el.id === 'bkNew' || el.classList.contains('td-add')) return null;
+    if(el.id === 'restoreText' || el.id === 'parkIn' || el.id === 'hNew' || el.id === 'fxCustom' || el.classList.contains('hren') || el.closest('.ledit, .tpop, .cpop, #ylEdit, .tb-lpop') || el.classList.contains('tb-memo') || el.id === 'bkNew' || el.id === 'ygNew' || el.classList.contains('td-add')) return null;
     if(el.matches('#ddPanel input[type=text]')) return 'ddays';
     if(el.matches('.hero [contenteditable]')) return 'titles';
     if(el.matches('#view-plan input[type=text], #view-plan textarea')) return 'day';
     if(el.matches('#view-mandala textarea')) return 'mandala';
     if(el.matches('#view-bucket input.bk-in')) return 'bucket';
+    if(el.matches('#view-ygoal input.yg-in')) return 'ygoal';
     if(el.matches('#view-mplan .td-in, #view-mplan textarea')) return 'mplan';
     if(el.matches('#view-wplan .td-in')) return 'wplan';
     if(el.matches('#view-future input')) return 'future';
@@ -1769,6 +1809,7 @@ input.td-add:focus{border-bottom-style:solid}
     habits: {eyebrow:'매일 ✕ 하나씩',         title:'작은 반복이 나를 만든다.', btn:'오늘 플래너로', href:'#plan'},
     print:  {eyebrow:'손으로 쓰고 싶은 날',   title:'종이에 옮겨 적기.',   btn:'오늘 플래너로', href:'#plan'},
     import: {eyebrow:'손글씨를 그대로',       title:'사진 한 장이면 돼요.', btn:'오늘 플래너로', href:'#plan'},
+    ygoal:  {eyebrow:'올해 이루고 싶은 것',     title:'한 해의 방향.',       btn:'만다라트로', href:'#mandala'},
     yearlog:{eyebrow:'한 해를 한눈에',         title:'미리 알고 있는 날들.', btn:'월간 계획으로', href:'#mplan'},
     mandala:{eyebrow:'올해의 만다라트',        title:'가운데에 올해를 두고.', btn:'버킷리스트로', href:'#bucket'},
     bucket: {eyebrow:'문득 해보고 싶은 것',    title:'언젠가 꼭.',          btn:'만다라트로', href:'#mandala'},
@@ -1802,7 +1843,7 @@ input.td-add:focus{border-bottom-style:solid}
     const V = VIEWS[view];
     applyTitles(view);
     $('#heroBtn').textContent = V.btn; $('#heroBtn').setAttribute('href', V.href);
-    const ms = $('#moreSel'); if(ms) ms.value = ['tblock','fixed','future','habits','print','import','yearlog','mandala','bucket','mplan','wplan'].includes(view) ? view : '';
+    const ms = $('#moreSel'); if(ms) ms.value = ['tblock','fixed','future','habits','print','import','ygoal','yearlog','mandala','bucket','mplan','wplan'].includes(view) ? view : '';
     if(view === 'plan') requestAnimationFrame(() => { if(typeof applyFixedToGrid === 'function'){ applyFixedToGrid(); updateBadge(); } if(typeof renderLabels === 'function') renderLabels(); });
     else if(view === 'week') renderWeek();
     else if(view === 'month') renderMonth();
@@ -1812,6 +1853,7 @@ input.td-add:focus{border-bottom-style:solid}
     else if(view === 'fixed') renderFixed();
     else if(view === 'future') renderFuture();
     else if(view === 'habits') renderHabits();
+    else if(view === 'ygoal') renderYgoal();
     else if(view === 'yearlog') renderYlog();
     else if(view === 'mandala') renderMandala();
     else if(view === 'bucket') renderBucket();
@@ -1841,7 +1883,7 @@ input.td-add:focus{border-bottom-style:solid}
       const opts = $$('option', ms).filter(o => o.value); opts.sort((a, b) => NAV_ALL.indexOf(a.value) - NAV_ALL.indexOf(b.value)).forEach(o => { if(navHidden.has(o.value)) og.appendChild(o); else ms.insertBefore(o, og); }); og.hidden = !og.children.length; }
     ['navGoal', 'navHand'].forEach(id => { const nav = $('#'+id); const label = nav.previousElementSibling; const anyVisible = $$('button[data-go]', nav).some(b => !b.hidden); nav.hidden = !anyVisible; if(label && label.classList.contains('nav-label')) label.hidden = !anyVisible; });   // '나의 공간' 라벨은 편집 버튼이 있어 항상 보인다
   }
-  const NAV_ALL = ['plan', 'week', 'month', 'tblock', 'fixed', 'future', 'habits', 'yearlog', 'mandala', 'bucket', 'mplan', 'wplan', 'print', 'import'];
+  const NAV_ALL = ['plan', 'week', 'month', 'tblock', 'fixed', 'future', 'habits', 'ygoal', 'yearlog', 'mandala', 'bucket', 'mplan', 'wplan', 'print', 'import'];
   function saveNavOrder(){ const o = {hidden:[...navHidden]}; ['navMain', 'navGoal', 'navHand'].forEach(id => o[id] = $$('button[data-go]', $('#'+id)).map(b => b.dataset.go)); try{ localStorage.setItem(NAV_KEY, JSON.stringify(o)); }catch(e){} }
   function toggleNavHidden(k){ if(navHidden.has(k)) navHidden.delete(k); else navHidden.add(k); saveNavOrder(); applyNavHidden(); toast(navHidden.has(k) ? '숨겼어요 · 편집에서 ↩로 되돌릴 수 있어요' : '다시 보여요'); }
   function moveNav(btn, dir){ const sib = dir < 0 ? btn.previousElementSibling : btn.nextElementSibling; if(!sib) return; if(dir < 0) btn.parentNode.insertBefore(btn, sib); else btn.parentNode.insertBefore(sib, btn); saveNavOrder(); }
@@ -3823,7 +3865,60 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   function renderMdGoals(){ const g = mandGoals(mandYear); const el = $('#mdGoals'); el.innerHTML = g.length ? g.map(x => `<span class="goal-chip">${x.area ? `<b>${escapeHtml(x.area)}</b>` : ''}${escapeHtml(x.text)}</span>`).join('') : '<span class="hint">칸의 ★을 누르거나 칸을 두 번 누르면 여기에 모여요 · 월간·주간 계획에서 바로 할 일로 넣을 수 있어요</span>'; }
   $('#mdPrev').onclick = () => { mandYear--; renderMandala(); }; $('#mdNext').onclick = () => { mandYear++; renderMandala(); }; $('#mdThis').onclick = () => { mandYear = curYear(); renderMandala(); };
   $('#mdCopy').onclick = () => { const p = loadMand(mandYear - 1); if(mandEmpty(p)) return; pushHistoryFor('mandala'); p.center = ''; saveMand(mandYear, p); renderMandala(); toast(`${mandYear-1}년 만다라트를 가져왔어요 · ⌘Z로 되돌리기`); };
-  function renderGoalChips(el, y, onPick){ const g = mandGoals(y); el.innerHTML = ''; if(!g.length){ el.innerHTML = `<span class="hint">만다라트에서 ★로 강조한 칸이 여기에 와요 · <a href="#mandala">만다라트 열기</a></span>`; return; } g.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'goal-chip'; b.innerHTML = `${x.area ? `<b>${escapeHtml(x.area)}</b>` : ''}${escapeHtml(x.text)}`; b.title = '누르면 할 일로 넣어요'; b.onclick = () => onPick(x.text); el.appendChild(b); }); }
+  function renderGoalChips(el, y, onPick, y2 = y){   // y2: 해를 넘기는 주(12월 말~1월 초)는 두 해의 목표를 함께 보여 준다
+    const ys = y2 !== y ? [y2, y] : [y]; const seen = new Set();
+    const g = [...ys.flatMap(ygChips), ...ys.flatMap(mandGoals)].filter(x => { const k = x.area + '\u0001' + x.text; if(seen.has(k)) return false; seen.add(k); return true; });
+    el.innerHTML = ''; if(!g.length){ el.innerHTML = `<span class="hint">올해 목표와 만다라트에서 ★로 강조한 칸이 여기에 와요 · <a href="#ygoal">올해 목표 적기</a> · <a href="#mandala">만다라트 열기</a></span>`; return; } g.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'goal-chip'; b.innerHTML = `${x.area ? `<b>${escapeHtml(x.area)}</b>` : ''}${escapeHtml(x.text)}`; b.title = '누르면 할 일로 넣어요'; b.onclick = () => onPick(x.text); el.appendChild(b); }); }
+
+  // ===== 올해 목표 =====
+  const YG_PREFIX = 'dailyReport.ygoal:';
+  const YG_ST = ['아직', '진행 중', '이룸'];
+  function normYg(v){
+    const o = {motto:'', goals:[]}; if(!v || typeof v !== 'object') return o;
+    o.motto = String(v.motto || '').slice(0, 60);
+    o.goals = (Array.isArray(v.goals) ? v.goals : []).filter(x => x && typeof x === 'object' && (String(x.text || '').trim() || String(x.how || '').trim())).slice(0, 40).map(x => ({id:String(x.id || uid()), text:String(x.text || '').slice(0, 80), how:String(x.how || '').slice(0, 80), st:[0, 1, 2].includes(x.st) ? x.st : 0, at:typeof x.at === 'string' ? x.at.slice(0, 12) : ''}));
+    return o;
+  }
+  const ygEmpty = v => !v.motto.trim() && !v.goals.length;
+  const loadYg = y => normYg(readJ(YG_PREFIX + y, null));
+  const saveYg = (y, v) => writeJ(YG_PREFIX + y, v, ygEmpty(v));
+  let ygYear = curYear(), yg = null;
+  function ygChips(y){ return loadYg(y).goals.filter(g => g.text.trim() && g.st < 2).map(g => ({area:'목표', text:g.text.trim()})); }   // 월간·주간 계획의 '올해 꼭' 줄에 나오는 것: 아직 이루지 못한 목표
+  function ygSubUpdate(){ const g = yg.goals.filter(x => x.text.trim()); const doing = g.filter(x => x.st === 1).length, done = g.filter(x => x.st === 2).length; $('#ygSub').textContent = g.length ? `목표 ${g.length}개 · 진행 중 ${doing}개 · 이룬 것 ${done}개${done ? ` (${Math.round(done/g.length*100)}%)` : ''}` : ''; }
+  function renderYgoal(){
+    yg = loadYg(ygYear);
+    $('#ygTitle').textContent = `${ygYear}년 목표`;
+    ygSubUpdate();
+    const left = loadYg(ygYear - 1).goals.filter(x => x.text.trim() && x.st < 2);
+    const cp = $('#ygCopy'); cp.hidden = !(!yg.goals.length && left.length); cp.textContent = `${ygYear-1}년에 못 이룬 ${left.length}개 가져오기`;
+    $('#ygMotto').value = yg.motto;
+    const host = $('#ygList'); host.innerHTML = '';
+    if(!yg.goals.length) host.innerHTML = '<div class="td-empty">올해가 끝났을 때 "이건 해냈다"고 말하고 싶은 것을 적어 보세요.<br>전공 평점 4.0 넘기기 · 토익 900 · 책 24권 읽기 · 주 3회 운동 · 혼자 여행 다녀오기…</div>';
+    yg.goals.forEach((x, n) => {
+      const row = document.createElement('div'); row.className = 'yg-row' + (x.st === 2 ? ' done' : x.st === 1 ? ' doing' : ''); row.dataset.id = x.id;
+      row.innerHTML = `<span class="no">${n+1}.</span><button type="button" class="ck" aria-label="상태 ${YG_ST[x.st]} · 누르면 바뀌어요" title="아직 → 진행 중 → 이룸">${x.st === 2 ? '✓' : ''}</button><input type="text" class="yg-in" maxlength="80" aria-label="목표 ${n+1}"><small class="st">${x.st === 2 ? `이룸${x.at ? ' ' + escapeHtml(x.at) : ''}` : x.st === 1 ? '진행 중' : ''}</small><span class="td-act"><button type="button" data-d="-1" title="위로" aria-label="위로">↑</button><button type="button" data-d="1" title="아래로" aria-label="아래로">↓</button><button type="button" data-x title="지우기" aria-label="지우기">✕</button></span><input type="text" class="yg-in yg-how" maxlength="80" placeholder="어떻게 · 언제까지 (예: 매일 30분, 6월 시험까지)" aria-label="목표 ${n+1} 어떻게, 언제까지">`;
+      const [inp, how] = row.querySelectorAll('input'); inp.value = x.text; how.value = x.how;
+      inp.oninput = () => { x.text = inp.value.slice(0, 80); saveYg(ygYear, yg); ygSubUpdate(); };
+      how.oninput = () => { x.how = how.value.slice(0, 80); saveYg(ygYear, yg); };
+      const drop = () => setTimeout(() => { if(x.text.trim() || x.how.trim() || row.contains(document.activeElement) || !yg || !yg.goals.includes(x)) return; yg.goals = yg.goals.filter(y => y !== x); saveYg(ygYear, yg); if(document.contains(row)) renderYgoal(); }, 0);   // 두 줄 다 비우고 나가면 그 목표는 없앤다
+      inp.onblur = drop; how.onblur = drop;
+      [inp, how].forEach(el => el.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); const all = $$('#ygList input'); (all[all.indexOf(el)+1] || $('#ygNew')).focus(); });
+      const refocus = sel => host.querySelector(`[data-id="${x.id}"] ${sel}`)?.focus();
+      row.querySelector('.ck').onclick = () => { if(!x.text.trim()){ toast('먼저 목표를 적어 주세요'); return; } pushHistoryFor('ygoal'); x.st = (x.st + 1) % 3; x.at = x.st === 2 ? todayIso.slice(2).replace(/-/g, '.') : ''; const st = x.st; saveYg(ygYear, yg); renderYgoal(); refocus('.ck'); if(st === 2) toast('🎉 올해 목표 하나를 이뤘어요!'); };
+      row.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const k = yg.goals.indexOf(x), t = k + (+b.dataset.d); if(t < 0 || t >= yg.goals.length) return; pushHistoryFor('ygoal'); yg.goals.splice(k, 1); yg.goals.splice(t, 0, x); saveYg(ygYear, yg); renderYgoal(); refocus(`[data-d="${b.dataset.d}"]`); });
+      row.querySelector('[data-x]').onclick = () => { pushHistoryFor('ygoal'); const k = yg.goals.indexOf(x); yg.goals = yg.goals.filter(y => y !== x); saveYg(ygYear, yg); const len = yg.goals.length; renderYgoal(); (host.querySelectorAll('.yg-row .ck')[Math.min(k, len-1)] || $('#ygNew'))?.focus(); toast('지웠어요 · ⌘Z로 되돌리기'); };
+      host.appendChild(row);
+    });
+  }
+  { const add = $('#ygNew');
+    const commit = () => { const t = add.value.trim(); if(!t) return; if(!yg) yg = loadYg(ygYear); if(yg.goals.length >= 40){ toast('목표는 40개까지 적을 수 있어요'); return; } pushHistoryFor('ygoal'); yg.goals.push({id:uid(), text:t.slice(0, 80), how:'', st:0, at:''}); add.value = ''; saveYg(ygYear, yg); renderYgoal(); add.focus(); };
+    add.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); commit(); };
+    $('#ygAdd').onclick = commit;
+    const mo = $('#ygMotto'); mo.oninput = () => { if(!yg) yg = loadYg(ygYear); yg.motto = mo.value.slice(0, 60); saveYg(ygYear, yg); };
+    mo.onkeydown = e => { if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); ($('#ygList input') || add).focus(); };
+    $('#ygPrev').onclick = () => { ygYear--; renderYgoal(); }; $('#ygNext').onclick = () => { ygYear++; renderYgoal(); }; $('#ygThis').onclick = () => { ygYear = curYear(); renderYgoal(); };
+    $('#ygCopy').onclick = () => { const left = loadYg(ygYear - 1).goals.filter(x => x.text.trim() && x.st < 2); if(!left.length || !yg) return; pushHistoryFor('ygoal'); yg.goals = left.map(x => ({id:uid(), text:x.text, how:x.how, st:0, at:''})); saveYg(ygYear, yg); renderYgoal(); toast(`${ygYear-1}년에 못 이룬 목표 ${left.length}개를 가져왔어요 · ⌘Z로 되돌리기`); };
+  }
 
   // ===== 버킷리스트 =====
   const BUCKET_KEY = 'dailyReport.bucket';
@@ -3988,7 +4083,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
       const pull = from.filter(it => !['done','moved','no'].includes(it.st) && !wplan.goals.some(g => g.text.trim() === it.text.trim()));
       if(pull.length){ const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'chip sm'; btn.textContent = `이번 주 목표로 가져오기 (${pull.length})`; btn.onclick = () => { pushHistoryFor('wplan'); pull.forEach(it => wplan.goals.push({id:uid(), text:it.text, st:''})); saveWplan(k, wplan); renderWplan(); toast(`${pull.length}개를 가져왔어요`); }; fh.appendChild(btn); }
     }
-    renderGoalChips($('#wpGoalChips'), a.getFullYear(), text => { if(wplan.goals.some(g => g.text.trim() === text)){ toast('이미 있어요'); return; } pushHistoryFor('wplan'); wplan.goals.push({id:uid(), text, st:''}); saveWplan(k, wplan); renderWplan(); toast('이번 주 목표에 넣었어요'); });
+    renderGoalChips($('#wpGoalChips'), a.getFullYear(), text => { if(wplan.goals.some(g => g.text.trim() === text)){ toast('이미 있어요'); return; } pushHistoryFor('wplan'); wplan.goals.push({id:uid(), text, st:''}); saveWplan(k, wplan); renderWplan(); toast('이번 주 목표에 넣었어요'); }, b.getFullYear());
     todoList($('#wpGoals'), wplan.goals, {store:'wplan', add:'+ 이번 주 목표', onChange:() => saveWplan(k, wplan), actions:[{label:'→ 요일', title:'요일 칸으로 내려보내기 (이번 주면 오늘, 아니면 월요일)', show:it => it.st !== 'done', fn:it => { const di = k === curMon ? (fromIso(todayIso).getDay()+6)%7 : 0; const list = wplan.days[di] || (wplan.days[di] = []); if(list.some(x => x.text.trim() === it.text.trim())){ toast(`이미 ${DOW_MON[di]}요일에 있어요`); return; } pushHistoryFor('wplan'); list.push({id:uid(), text:it.text, st:''}); saveWplan(k, wplan); renderWplan(); toast(`${DOW_MON[di]}요일에 넣었어요`); }}]});
     const host = $('#wpDays'); host.innerHTML = '';
     for(let i = 0; i < 7; i++){
@@ -4010,8 +4105,8 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   $('#wpPrev').onclick = () => { wplanCursor.setDate(wplanCursor.getDate()-7); renderWplan(); }; $('#wpNext').onclick = () => { wplanCursor.setDate(wplanCursor.getDate()+7); renderWplan(); }; $('#wpThis').onclick = () => { wplanCursor = mondayOf(fromIso(todayIso)); renderWplan(); };
   $('#wpMonth').onclick = () => { mplanCursor = new Date(wplanCursor.getFullYear(), wplanCursor.getMonth(), 1); show('mplan'); };
   // 백업에 넣을 계획 데이터
-  function planBackup(){ const coll = (prefix, re) => { const o = {}; Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => { const id = k.slice(prefix.length); if(re.test(id)){ try{ o[id] = JSON.parse(localStorage.getItem(k)); }catch(e){} } }); return o; }; return {mandala:coll(MAND_PREFIX, /^\d{4}$/), yearlog:coll(YLOG_PREFIX, /^\d{4}$/), mplan:coll(MPLAN_PREFIX, /^\d{4}-\d{2}$/), wplan:coll(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/), tblock:coll(TB_PREFIX, /^\d{4}-\d{2}$/), tbset, bucket}; }
-  function planRestore(P){ if(!P || typeof P !== 'object') return; const put = (prefix, re, obj, norm, empty) => { if(!obj || typeof obj !== 'object') return; Object.entries(obj).forEach(([id, v]) => { if(re.test(id)){ const n = norm(v); writeJ(prefix + id, n, empty(n)); } }); }; put(MAND_PREFIX, /^\d{4}$/, P.mandala, normMand, mandEmpty); mand = null; put(YLOG_PREFIX, /^\d{4}$/, P.yearlog, normEvents, v => !v.length); put(MPLAN_PREFIX, /^\d{4}-\d{2}$/, P.mplan, normMplan, mplanEmpty); put(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/, P.wplan, normWplan, wplanEmpty); put(TB_PREFIX, /^\d{4}-\d{2}$/, P.tblock, normTb, tbEmpty); if(P.tbset && typeof P.tbset === 'object'){ tbset = normTbset(P.tbset); saveTbset(); } if(Array.isArray(P.bucket)){ normBucket(P.bucket).forEach(x => { if(!bucket.some(y => y.text.trim() === x.text.trim())) bucket.push(x); }); saveBucket(); } }
+  function planBackup(){ const coll = (prefix, re) => { const o = {}; Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => { const id = k.slice(prefix.length); if(re.test(id)){ try{ o[id] = JSON.parse(localStorage.getItem(k)); }catch(e){} } }); return o; }; return {mandala:coll(MAND_PREFIX, /^\d{4}$/), yearlog:coll(YLOG_PREFIX, /^\d{4}$/), mplan:coll(MPLAN_PREFIX, /^\d{4}-\d{2}$/), wplan:coll(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/), tblock:coll(TB_PREFIX, /^\d{4}-\d{2}$/), tbset, bucket, ygoal:coll(YG_PREFIX, /^\d{4}$/)}; }
+  function planRestore(P){ if(!P || typeof P !== 'object') return; const put = (prefix, re, obj, norm, empty) => { if(!obj || typeof obj !== 'object') return; Object.entries(obj).forEach(([id, v]) => { if(re.test(id)){ const n = norm(v); writeJ(prefix + id, n, empty(n)); } }); }; put(MAND_PREFIX, /^\d{4}$/, P.mandala, normMand, mandEmpty); mand = null; put(YG_PREFIX, /^\d{4}$/, P.ygoal, normYg, ygEmpty); yg = null; put(YLOG_PREFIX, /^\d{4}$/, P.yearlog, normEvents, v => !v.length); put(MPLAN_PREFIX, /^\d{4}-\d{2}$/, P.mplan, normMplan, mplanEmpty); put(WPLAN_PREFIX, /^\d{4}-\d{2}-\d{2}$/, P.wplan, normWplan, wplanEmpty); put(TB_PREFIX, /^\d{4}-\d{2}$/, P.tblock, normTb, tbEmpty); if(P.tbset && typeof P.tbset === 'object'){ tbset = normTbset(P.tbset); saveTbset(); } if(Array.isArray(P.bucket)){ normBucket(P.bucket).forEach(x => { if(!bucket.some(y => y.text.trim() === x.text.trim())) bucket.push(x); }); saveBucket(); } }
 
 
   // ---------- 월간 타임블록 (Time Block) ----------
@@ -4439,7 +4534,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
       if(json.habitlog && typeof json.habitlog === 'object') Object.entries(json.habitlog).forEach(([k, v]) => { if(/^\d{4}-\d{2}$/.test(k) && v) localStorage.setItem(HLOG_PREFIX+k, JSON.stringify(v)); });
       if(json.fixed && typeof json.fixed === 'object'){ for(let d = 0; d < 7; d++){ const a = Array.isArray(json.fixed[d]) ? json.fixed[d] : null; if(a) fixed[d] = Array.from({length:FX_SLOTS}, (_, k) => typeof a[k] === 'string' ? a[k].slice(0,10) : ''); } saveFixed(); }
       planRestore(json.plans);
-      data = load(current); resetHistory(true); renderAll(); const cv = currentView(); if(cv === 'habits') renderHabits(); else if(cv === 'future') renderFuture(); else if(cv === 'fixed') renderFixed(); else if(cv === 'month') renderMonth(); else if(cv === 'week') renderWeek(); else if(['yearlog','mandala','bucket','mplan','wplan','tblock'].includes(cv)) show(cv); toast(`${n}일치 기록을 불러왔어요`); $('#restoreBox').hidden = true;
+      data = load(current); resetHistory(true); renderAll(); const cv = currentView(); if(cv === 'habits') renderHabits(); else if(cv === 'future') renderFuture(); else if(cv === 'fixed') renderFixed(); else if(cv === 'month') renderMonth(); else if(cv === 'week') renderWeek(); else if(['ygoal','yearlog','mandala','bucket','mplan','wplan','tblock'].includes(cv)) show(cv); toast(`${n}일치 기록을 불러왔어요`); $('#restoreBox').hidden = true;
     }catch(err){ toast('백업 내용을 읽을 수 없어요'); }
   };
   twoStep($('#clearDay'), '이 날짜 기록 지우기', '한 번 더 누르면 지워져요', () => {
