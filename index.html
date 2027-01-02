@@ -1049,7 +1049,7 @@ input.td-add:focus{border-bottom-style:solid}
           </div>
           <div class="stat-row">
             <div class="k"><b>Sleep time</b><span>수면시간</span><small id="sleepAuto"></small></div>
-            <input type="text" data-stat="sleep" placeholder="예) 6시간 30분">
+            <input type="text" data-stat="sleep" placeholder="예) 6시간 30분 · [ 수면 ] 글자를 넣으면 자동">
           </div>
           <div class="stat-row">
             <div class="k"><b>OneThing Time - Plan</b><span>계획 집중시간</span><small id="planAuto"></small></div>
@@ -2189,14 +2189,24 @@ input.td-add:focus{border-bottom-style:solid}
     const [a, b] = [Math.min(selecting.a, selecting.b), Math.max(selecting.a, selecting.b)];
     for(let k=a; k<=b; k++){ const c = cellAt(selecting.side, k); if(c) c.classList.add('sel'); }
   }
-  // 통계 카드의 수면시간 옆: 오늘 밤잠으로 잡힌 [ 수면 ] 글자·칠한 수면
-  function updateSleepHint(){
-    const el = $('#sleepAuto'); if(!el) return; let m = 0;
+  // 새벽 4시(플래너 하루의 경계)를 넘어 전날·다음 날로 이어지는 글자인지: 이어지는 쪽은 [ 나 ] 를 그리지 않는다
+  function labelCont(key, L){
+    const same = x => x && !x.w && x.side === L.side && x.text === L.text;
+    const labs = k => { const r = tbRec(k); return r && Array.isArray(r.labels) ? r.labels : []; };
+    return {from:L.s <= 0 && labs(shiftIso(key, -1)).some(x => same(x) && x.e >= DAY_MIN), to:L.e >= DAY_MIN && labs(shiftIso(key, 1)).some(x => same(x) && x.s <= 0)};
+  }
+  // 통계 카드의 수면시간: 직접 적은 값이 없으면 [ 수면 ] 글자·칠한 수면으로 잡힌 오늘 밤잠을 칸에 자동으로 채워 보여 준다
+  // (저장되는 값은 빈칸 그대로라, 글자를 고치면 따라 바뀐다. 칸을 직접 고치면 그때부터 적은 값)
+  function syncSleepField(){
+    const inp = $('[data-stat="sleep"]'), el = $('#sleepAuto'); if(!inp || !el) return; let m = 0;
     try{ const pk = shiftIso(current, -1); m = Math.round(tbDayPart(tbSleepAll(data, loadTb(current.slice(0, 7)).days[current])) + tbNightPart(tbSleepAll(hasRecord(pk) ? load(pk) : null, loadTb(pk.slice(0, 7)).days[pk]))); }catch(e){}
-    el.textContent = m ? `[ 수면 ] 글자·칠한 수면 ${fmt(m)} · 직접 적으면 적은 값` : '';
+    const manual = String(data.stats.sleep || '').trim(), typing = document.activeElement === inp;
+    if(!manual && !typing) inp.value = m ? fmt(m) : '';
+    inp.classList.toggle('auto', !manual && !!m && !typing);
+    el.textContent = !m ? '' : manual ? `[ 수면 ] 글자로는 ${fmt(m)} · 칸을 비우면 자동` : '[ 수면 ] 글자에서 자동으로 채움 · 고치면 고친 값';
   }
   function renderLabels(){
-    updateSleepHint();
+    syncSleepField();
     const ov = $('#labels'); ov.innerHTML = '';
     (data.labels || []).forEach((L, idx) => {
       const rowFirst = Math.floor(L.s/60), rowLast = Math.min(HOURS.length-1, Math.floor((L.e-1)/60));
@@ -2213,6 +2223,7 @@ input.td-add:focus{border-bottom-style:solid}
         el.querySelector('.tx').onclick = ev => { ev.stopPropagation(); openWasteNote(L.s, L.e, idx); };
         ov.appendChild(el); return;
       }
+      const ct = labelCont(current, L);
       for(let r = rowFirst; r <= rowLast; r++){
         const rs = r*60, segS = Math.max(L.s, rs), segE = Math.min(L.e, rs+60);
         const c0 = cellAt(L.side, r*SLOTS), cN = cellAt(L.side, r*SLOTS + SLOTS - 1); if(!c0 || !cN) continue;
@@ -2222,8 +2233,8 @@ input.td-add:focus{border-bottom-style:solid}
         el.style.width = Math.max(14, (segE-segS)/60*rowW) + 'px';
         el.style.top = (c0.offsetTop + 2) + 'px'; el.style.height = (c0.offsetHeight - 5) + 'px';
         const rowMid = Math.floor((rowFirst + rowLast)/2);
-        el.innerHTML = `<span class="bk">${r===rowFirst ? '[' : ''}</span><span class="tx">${r===rowMid ? escapeHtml(L.text) : ''}</span><span class="bk">${r===rowLast ? ']' : ''}</span>`;
-        el.title = `[ ${L.text} ] ${minToTime(L.s)}~${minToTime(L.e)} · 누르면 수정`;
+        el.innerHTML = `<span class="bk">${r===rowFirst && !ct.from ? '[' : ''}</span><span class="tx">${r===rowMid ? escapeHtml(L.text) : ''}</span><span class="bk">${r===rowLast && !ct.to ? ']' : ''}</span>`;
+        el.title = `[ ${L.text} ] ${minToTime(L.s)}~${minToTime(L.e)}${ct.from ? ' · 전날에서 이어짐' : ''}${ct.to ? ' · 다음 날로 이어짐' : ''} · 누르면 수정`;
         el.onclick = ev => { ev.stopPropagation(); openLabelEditor(idx); };
         ov.appendChild(el);
       }
@@ -2560,8 +2571,10 @@ input.td-add:focus{border-bottom-style:solid}
     }
     $$('[data-stat]').forEach(inp => {
       inp.value = data.stats[inp.dataset.stat] || '';
-      inp.oninput = () => { data.stats[inp.dataset.stat] = inp.value; queueSave(); };
+      inp.oninput = () => { data.stats[inp.dataset.stat] = inp.value; queueSave(); if(inp.dataset.stat === 'sleep') syncSleepField(); };
+      if(inp.dataset.stat === 'sleep') inp.onblur = () => syncSleepField();
     });
+    syncSleepField();
     $$('[data-fb]').forEach(ta => {
       ta.value = data.feedback[ta.dataset.fb] || '';
       ta.oninput = () => { data.feedback[ta.dataset.fb] = ta.value; queueSave(); };
@@ -3396,7 +3409,8 @@ input.td-add:focus{border-bottom-style:solid}
           if(Lb.w){ if(r === Math.floor((rFirst + rLast)/2)){ ctx.fillStyle = '#202020'; ctx.font = `bold 7.5px ${PF}`; ctx.fillText(fitText(ctx, Lb.text, xb-xa-4), (xa+xb)/2, y+rowH/2); } continue; }
           ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(xa+.5, y+2, xb-xa-1, rowH-4);
           ctx.fillStyle = PC.text; ctx.font = `bold 9px ${PF}`;
-          if(r === rFirst) ctx.fillText('[', xa+3, y+rowH/2); if(r === rLast) ctx.fillText(']', xb-3, y+rowH/2);
+          const pct = dateKey ? labelCont(dateKey, Lb) : {};
+          if(r === rFirst && !pct.from) ctx.fillText('[', xa+3, y+rowH/2); if(r === rLast && !pct.to) ctx.fillText(']', xb-3, y+rowH/2);
           if(r === Math.floor((rFirst + rLast)/2)){ ctx.font = `7.5px ${PF}`; ctx.fillText(fitText(ctx, Lb.text, xb-xa-14), (xa+xb)/2, y+rowH/2); }
         }
       });
@@ -3439,6 +3453,7 @@ input.td-add:focus{border-bottom-style:solid}
         else if(k === 'plan') val = (rec.stats?.plan||'').trim() || (T.plan ? fmt(T.plan) : '');
         else if(k === 'do') val = (rec.stats?.do||'').trim() || (T.do ? fmt(T.do) : '');
         else if(k === 'wasted') val = (rec.stats?.wasted||'').trim() || (T.wasted ? fmt(T.wasted) : '');
+        else if(k === 'sleep'){ val = (rec.stats?.sleep||'').trim(); if(!val && dateKey){ const sm = daySleepMin(dateKey, rec); if(sm) val = fmt(sm); } }
         else val = (rec.stats?.[k]||'').trim();
         ctx.fillStyle = PC.text; ctx.font = `8.5px ${PF}`; ctx.fillText(fitText(ctx, val, R-statX-14), statX+8, y+rowH/2);
       }
@@ -4162,7 +4177,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     if(x.sl) x.sl.parts.forEach(q => { blocks += `<i class="tb-b lay auto" style="--c:${tbColor('sleep')};left:${tbPct(q.s)};width:${tbPctW(q.s, q.e)}" title="${escapeHtml(q.t)} · 자동 배치, 펜이나 지우개로 고칠 수 있어요"></i>`; });
     TB_LAYERS.forEach(l => (extra?.[l] || []).forEach(([s, e]) => { blocks += `<i class="tb-b lay" style="--c:${tbColor(l)};left:${tbPct(s)};width:${tbPctW(s, e)}" title="${TB_NAMES[l]} ${minToTime(s)}~${minToTime(e)}"></i>`; }));
     if(rec) tbDoRuns(rec).forEach(r => { blocks += `<i class="tb-b do" style="--c:${tbRecColor(rec, r.id)};left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(tbRecLabel(rec, r.id))} ${minToTime(r.s)}~${minToTime(r.e)}${r.id === WASTE_ID ? '' : isWasteId(r.id) ? ' · NOT TO DO (낭비)' : ''} · 누르면 플래너로"></i>`; });
-    if(rec && Array.isArray(rec.labels)) rec.labels.forEach((L, i) => { if(L.side !== 'do') return; if(L.w){ blocks += `<span class="tb-lab wn${(L.e - L.s) < 50 ? ' tiny' : ''}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}"><span class="tx">${escapeHtml(L.text)}</span></span>`; return; } blocks += `<button type="button" class="tb-lab${(L.e - L.s) < 50 ? ' tiny' : ''}" data-i="${i}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}" title="[ ${escapeHtml(L.text)} ] ${minToTime(L.s)}~${minToTime(L.e)} · 누르면 수정"><span class="br">[</span><span class="tx">${escapeHtml(L.text)}</span><span class="br">]</span></button>`; });
+    if(rec && Array.isArray(rec.labels)) rec.labels.forEach((L, i) => { if(L.side !== 'do') return; if(L.w){ blocks += `<span class="tb-lab wn${(L.e - L.s) < 50 ? ' tiny' : ''}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}"><span class="tx">${escapeHtml(L.text)}</span></span>`; return; } const ct = labelCont(key, L); blocks += `<button type="button" class="tb-lab${(L.e - L.s) < 50 ? ' tiny' : ''}" data-i="${i}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}" title="[ ${escapeHtml(L.text)} ] ${minToTime(L.s)}~${minToTime(L.e)}${ct.from ? ' · 전날에서 이어짐' : ''}${ct.to ? ' · 다음 날로 이어짐' : ''} · 누르면 수정"><span class="br">${ct.from ? '' : '['}</span><span class="tx">${escapeHtml(L.text)}</span><span class="br">${ct.to ? '' : ']'}</span></button>`; });
     const ticks = [0, 1, 2, 3, 4].map(i => `<s style="left:${10 + i*20}%"></s>`).join('');
     return `<div class="${cls}" data-date="${key}">
       <button type="button" class="tb-d" data-date="${key}" title="${m+1}월 ${d}일 플래너 열기" aria-label="${m+1}월 ${d}일 ${DOW[dow]}요일 플래너 열기"><b>${d}</b><small>${DOW[dow]}</small></button>
