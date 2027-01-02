@@ -259,6 +259,7 @@ nav button[aria-current="page"]{background:var(--soft); font-weight:600}
 .pen .dot{width:14px; height:14px; border-radius:50%; background:var(--text); flex:none}
 .pen span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px}
 .pen-bar .spacer{flex:1}
+#wasteBtn .wdot{display:inline-block; width:10px; height:10px; border-radius:50%; background:#f3e04a; margin-right:6px; vertical-align:-1px; box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .live{display:flex; align-items:center; gap:8px}
 .live .rec{width:8px; height:8px; border-radius:50%; background:var(--danger); animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.2}}
@@ -991,12 +992,13 @@ input.td-add:focus{border-bottom-style:solid}
           <section class="card">
             <div class="card-head">
               <h2>Plan &amp; Do</h2>
-              <span class="hint">색을 고른 뒤 칸을 누르거나 드래그, 칠한 뒤 분 단위로 조정 · 밥·이동 같은 건 T 글자 · ⌘Z 되돌리기</span>
+              <span class="hint">색을 고른 뒤 칸을 누르거나 드래그, 칠한 뒤 분 단위로 조정 · 밥·이동 같은 건 T 글자 · 흘려보낸 시간은 낭비 · ⌘Z 되돌리기</span>
             </div>
             <div class="pen-bar">
               <div class="pen" title="지금 선택된 색"><i class="dot" id="penDot"></i><span id="penLabel">기본 색</span></div>
               <button class="chip" id="eraserBtn" aria-pressed="false">지우개</button>
               <button class="chip" id="textBtn" aria-pressed="false" title="칸을 드래그한 뒤 글자를 적으면 [ 운동 ]처럼 표시돼요">T 글자</button>
+              <button class="chip" id="wasteBtn" aria-pressed="false" title="흘려보낸 시간을 Do 칸에 칠해요 · 낭비시간과 타임블록에 자동으로 들어가요"><i class="wdot"></i>낭비</button>
               <span class="spacer"></span>
               <button class="chip" id="parkBtn" aria-pressed="false" title="공부 중 떠오른 딴생각을 잠시 세워 두는 곳">🅿 주차장</button>
               <button class="chip" id="liveBtn">▶ 지금부터 기록</button>
@@ -1403,7 +1405,7 @@ input.td-add:focus{border-bottom-style:solid}
           </div></span>
         </section>
         <section class="card">
-          <div class="card-head"><h2>이번 달 합계</h2><span class="hint">공부·수면·낭비는 플래너 통계에 적은 값이 있으면 그 값, 없으면 칠한 칸 기준 (낭비는 NOT TO DO 색과 칠한 낭비를 합친 시간, 수면은 19시 이후에 칠한 부분을 다음 날 밤잠으로 셈) · 휴식은 여기서 칠한 것 · 취침·기상은 14시 전에 기록이 있는 날만</span></div>
+          <div class="card-head"><h2>이번 달 합계</h2><span class="hint">공부·수면·낭비는 플래너 통계에 적은 값이 있으면 그 값, 없으면 칠한 칸 기준 (낭비는 플래너의 낭비·NOT TO DO 색과 여기서 칠한 낭비를 합친 시간, 수면은 19시 이후에 칠한 부분을 다음 날 밤잠으로 셈) · 휴식은 여기서 칠한 것 · 취침·기상은 14시 전에 기록이 있는 날만</span></div>
           <div class="kpis" id="tbKpis"></div>
           <div class="kpis tb-kpis3" id="tbSleep"></div>
           <div class="hint">영상 속 방법: 가장 고치고 싶은 항목(예: 멍하니 보는 유튜브)에 가장 눈에 띄는 색을 쓰고, 인생이 흐트러졌다 싶을 때 2주만 해 봐도 충분해요. 하루 이틀 빠져도 괜찮아요.</div>
@@ -1506,6 +1508,10 @@ input.td-add:focus{border-bottom-style:solid}
 
   // 칸 값: 0 | 'id'(가득) | {id, a, b}(칸 안의 a~b 구간만, 0~1)
   const idOf = v => v ? (typeof v === 'string' ? v : v.id) : null;
+  // 낭비: 낭비 버튼으로 칠한 칸('waste') + NOT TO DO 색으로 칠한 칸
+  const WASTE_ID = 'waste';
+  const isWasteId = id => id === WASTE_ID || id.startsWith('nottodo-');
+  function wasteColor(){ try{ return tbset.colors.waste || '#f3e04a'; }catch(e){ return '#f3e04a'; } }   // 타임블록의 낭비 색과 같은 색
   const fracOf = v => v ? (typeof v === 'string' ? 1 : Math.max(0, v.b - v.a)) : 0;
   const sameCell = (x, y) => JSON.stringify(x||0) === JSON.stringify(y||0);
   const r3 = n => Math.round(n*1000)/1000;
@@ -1522,6 +1528,7 @@ input.td-add:focus{border-bottom-style:solid}
   }
   function taskColor(id){
     if(id === '_') return 'var(--text)';
+    if(id === WASTE_ID) return wasteColor();
     if(data?.colors?.[id]) return data.colors[id];
     const [key, i] = splitId(id); const text = (data?.lists?.[key]?.[i]?.text || '').trim();
     if(text && globalColors[text]) return globalColors[text];
@@ -1541,6 +1548,7 @@ input.td-add:focus{border-bottom-style:solid}
   }
   function taskLabel(id){
     if(id === '_') return '기본 색';
+    if(id === WASTE_ID) return '낭비';
     const [key, i] = splitId(id); const l = LISTS.find(x => x.key === key); if(!l) return '';
     return (data.lists[key]?.[i]?.text || '').trim() || `${l.en} ${i+1}`;
   }
@@ -1587,7 +1595,7 @@ input.td-add:focus{border-bottom-style:solid}
   // 어떤 날의 실제 공부시간(분): Do에 칠한 칸 중 NOT TO DO 색은 제외
   function studyMinutes(d){
     let n = 0;
-    HOURS.forEach(h => (d.timeline[h]?.do || []).forEach(v => { const id = idOf(v); if(id && !id.startsWith('nottodo-')) n += fracOf(v); }));
+    HOURS.forEach(h => (d.timeline[h]?.do || []).forEach(v => { const id = idOf(v); if(id && !isWasteId(id)) n += fracOf(v); }));
     return Math.round(n * SLOT_MIN);
   }
   function hasRecord(date){ return localStorage.getItem(PREFIX+date) !== null; }
@@ -1891,8 +1899,10 @@ input.td-add:focus{border-bottom-style:solid}
     const dot = $('#penDot'), label = $('#penLabel');
     if(p.type === 'erase'){ dot.style.background = 'transparent'; dot.style.border = '2px dashed var(--muted)'; label.textContent = '지우개'; }
     else if(p.type === 'text'){ dot.style.background = 'transparent'; dot.style.border = '2px solid var(--text)'; label.textContent = '글자 넣기'; }
+    else if(p.type === 'waste'){ dot.style.border = '0'; dot.style.background = wasteColor(); label.textContent = '낭비 (Do 칸)'; }
     else { dot.style.border = '0'; dot.style.background = p.type === 'task' ? taskColor(p.id) : 'var(--text)'; label.textContent = p.type === 'task' ? taskLabel(p.id) : '기본 색'; }
-    $('#grid').style.setProperty('--pen', p.type === 'task' ? taskColor(p.id) : p.type === 'erase' ? 'var(--line)' : 'var(--text)');
+    $('#grid').style.setProperty('--pen', p.type === 'task' ? taskColor(p.id) : p.type === 'waste' ? wasteColor() : p.type === 'erase' ? 'var(--line)' : 'var(--text)');
+    $('#wasteBtn').setAttribute('aria-pressed', p.type === 'waste'); $('#wasteBtn .wdot').style.background = wasteColor();
     $('#eraserBtn').setAttribute('aria-pressed', p.type === 'erase');
     $('#textBtn').setAttribute('aria-pressed', p.type === 'text');
     $('#grid').classList.toggle('textmode', p.type === 'text');
@@ -1900,7 +1910,8 @@ input.td-add:focus{border-bottom-style:solid}
   }
   $('#eraserBtn').onclick = () => setPen(pen.type === 'erase' ? {type:'generic'} : {type:'erase'});
   $('#textBtn').onclick = () => setPen(pen.type === 'text' ? {type:'generic'} : {type:'text'});
-  const penValue = () => pen.type === 'task' ? pen.id : pen.type === 'erase' ? 0 : '_';
+  $('#wasteBtn').onclick = () => setPen(pen.type === 'waste' ? {type:'generic'} : {type:'waste'});
+  const penValue = () => pen.type === 'task' ? pen.id : pen.type === 'waste' ? WASTE_ID : pen.type === 'erase' ? 0 : '_';
 
   // ---------- 시간 입력 팝오버 (분 단위) ----------
   let popState = {side:'do', mins:60};
@@ -2300,6 +2311,7 @@ input.td-add:focus{border-bottom-style:solid}
       const k = slotOf(c.dataset.h, c.dataset.i);
       selecting = {side:c.dataset.side, a:k, b:k}; showSel(); return;
     }
+    if(pen.type === 'waste' && c.dataset.side !== 'do'){ try{ grid.releasePointerCapture(e.pointerId); }catch(err){} toast('낭비는 실제로 보낸 시간이라 Do 칸에 칠해요'); return; }
     const curV = data.timeline[c.dataset.h][c.dataset.side][Number(c.dataset.i)];
     const pv = penValue();
     paintMode = (pv === 0) ? 0 : ((idOf(curV) === pv && fracOf(curV) >= 1) ? 0 : pv);
@@ -2328,7 +2340,7 @@ input.td-add:focus{border-bottom-style:solid}
   }
   function tally(d = data){
     const per = {}; let plan=0, doo=0, wasted=0;
-    const isNo = id => id.startsWith('nottodo-');
+    const isNo = isWasteId;
     HOURS.forEach(h => {
       const t = d.timeline[h];
       t.plan.forEach(v => { const id = idOf(v); if(id){ const f = fracOf(v); if(!isNo(id)) plan += f; per[id] = per[id] || {plan:0, do:0}; per[id].plan += f; } });
@@ -2344,7 +2356,7 @@ input.td-add:focus{border-bottom-style:solid}
     $('#doSum').textContent = fmt(s.do);
     $('#planAuto').textContent = `시간표 기준 ${fmt(s.plan)}`;
     $('#doAuto').textContent = `시간표 기준 ${fmt(s.do)}`;
-    $('#wastedAuto').textContent = s.wasted ? `NOT TO DO 색 기준 ${fmt(s.wasted)}` : '';
+    $('#wastedAuto').textContent = s.wasted ? `칠한 낭비 ${fmt(s.wasted)} · 직접 적으면 적은 값` : '낭비 버튼으로 Do 칸을 칠하면 자동';
     updateLegend(s);
   }
   function updateLegend(s = tally()){
@@ -2391,7 +2403,7 @@ input.td-add:focus{border-bottom-style:solid}
     liveBtn.innerHTML = `<span class="live"><i class="rec"></i>${escapeHtml(taskLabel(live.task))} · ${hh ? pad(hh)+':' : ''}${pad(mm)}:${pad(ss)} · 중지</span>`;
   }
   function startLive(){
-    const task = pen.type === 'task' ? pen.id : '_';
+    const task = pen.type === 'task' ? pen.id : pen.type === 'waste' ? WASTE_ID : '_';
     live = {task, start: Date.now()};
     try{ localStorage.setItem(LIVE_KEY, JSON.stringify(live)); }catch(e){}
     lastLivePaint = 0; liveTick(); toast(`${taskLabel(task)} 기록을 시작했어요`);
@@ -2504,15 +2516,16 @@ input.td-add:focus{border-bottom-style:solid}
   $('#wNext').onclick = () => { weekCursor.setDate(weekCursor.getDate()+7); renderWeek(); };
   $('#wToday').onclick = () => { weekCursor = mondayOf(fromIso(todayIso)); renderWeek(); };
   function colorIn(d, id){
+    if(id === WASTE_ID) return wasteColor();
     if(d.colors?.[id]) return d.colors[id];
     const [key, i] = splitId(id); const text = (d.lists?.[key]?.[i]?.text || '').trim();
     if(text && globalColors[text]) return globalColors[text];
     return defaultColor(id);
   }
-  function labelIn(d, id){ const [key, i] = splitId(id); const l = LISTS.find(x => x.key === key); return (d.lists?.[key]?.[i]?.text || '').trim() || (l ? `${l.en} ${i+1}` : id); }
+  function labelIn(d, id){ if(id === WASTE_ID) return '낭비'; const [key, i] = splitId(id); const l = LISTS.find(x => x.key === key); return (d.lists?.[key]?.[i]?.text || '').trim() || (l ? `${l.en} ${i+1}` : id); }
   function perTaskDo(d){   // {id: 분} (NOT TO DO 제외)
     const per = {};
-    HOURS.forEach(h => (d.timeline[h]?.do || []).forEach(v => { const id = idOf(v); if(id && !id.startsWith('nottodo-')) per[id] = (per[id]||0) + fracOf(v)*SLOT_MIN; }));
+    HOURS.forEach(h => (d.timeline[h]?.do || []).forEach(v => { const id = idOf(v); if(id && !isWasteId(id)) per[id] = (per[id]||0) + fracOf(v)*SLOT_MIN; }));
     Object.keys(per).forEach(k => per[k] = Math.round(per[k]));
     return per;
   }
@@ -2748,7 +2761,7 @@ input.td-add:focus{border-bottom-style:solid}
 
     // 3. 집중 시간대 (Do 합계, 시간대별)
     const byHour = HOURS.map(() => 0);
-    rec.forEach(x => HOURS.forEach((h, hi) => (x.rec.timeline[h]?.do || []).forEach(v => { const id = idOf(v); if(id && !id.startsWith('nottodo-')) byHour[hi] += fracOf(v)*SLOT_MIN; })));
+    rec.forEach(x => HOURS.forEach((h, hi) => (x.rec.timeline[h]?.do || []).forEach(v => { const id = idOf(v); if(id && !isWasteId(id)) byHour[hi] += fracOf(v)*SLOT_MIN; })));
     const order = byHour.map((v,i) => [v,i]).sort((a,b) => b[0]-a[0]).filter(x => x[0] > 0).slice(0,3).map(x => x[1]);
     const peak = order.length ? `${pad(HOURS[order[0]])}시 전후` : '-';
     html.push(tile('가장 집중하는 시간대', peak, order.length ? `상위 시간대 ${order.sort((a,b)=>a-b).map(i => `${HOURS[i]}시`).join(' · ')}` : '', miniBars(byHour, HOURS.map(h => `${h}시`), order) + `<div class="mini-x"><span>4시</span><span>12시</span><span>20시</span><span>3시</span></div>`));
@@ -2777,13 +2790,13 @@ input.td-add:focus{border-bottom-style:solid}
     const wellSlept = rec.filter(x => (parseHoursStr(x.rec.stats?.sleep) || 0) >= 420), shortSlept = rec.filter(x => { const v = parseHoursStr(x.rec.stats?.sleep); return v && v < 420; });
     const wsA = avgOf(wellSlept), ssA = avgOf(shortSlept);
     html.push(tile('평균 수면', sleeps.length ? fmt(avgSleep) : '-', sleeps.length ? (wsA !== null && ssA !== null ? `7시간 이상 잔 날 ${fmt(wsA)} · 미만 ${fmt(ssA)}` : `${sleeps.length}일 기록`) : '수면시간을 적으면 공부시간과 비교해요'));
-    let wasted = 0; rec.forEach(x => { wasted += tally(x.rec).wasted; });
-    const wastedStr = rec.map(x => parseHoursStr(x.rec.stats?.wasted)).filter(v => v).reduce((a,b) => a+b, 0);
-    html.push(tile('낭비시간', fmt(wasted || wastedStr), wasted ? 'NOT TO DO 색으로 칠한 시간' : (wastedStr ? '통계에 적은 낭비시간 합계' : 'NOT TO DO 색으로 칠하면 집계돼요')));
+    // 날마다: 통계에 적은 값이 있으면 그 값, 없으면 칠한 낭비 (타임블록과 같은 기준)
+    let wasted = 0, wPaint = 0, wStat = 0; rec.forEach(x => { const v = tbRecNum(x.rec, 'wasted'); if(v != null){ wasted += v; wStat++; } else { const t = tally(x.rec).wasted; wasted += t; if(t) wPaint++; } });
+    html.push(tile('낭비시간', fmt(wasted), wasted ? [wPaint ? `칠한 날 ${wPaint}일` : '', wStat ? `통계에 적은 날 ${wStat}일` : ''].filter(Boolean).join(' · ') : '낭비 버튼으로 Do 칸을 칠하면 집계돼요'));
 
     // 7. 하루 리듬: 첫 Do 시작 시각 평균
     const starts = [];
-    rec.forEach(x => { for(let k = 0; k < TOTAL; k++){ const h = HOURS[Math.floor(k/SLOTS)], v = x.rec.timeline[h].do[k%SLOTS]; const id = idOf(v); if(id && !id.startsWith('nottodo-')){ starts.push(k*SLOT_MIN); break; } } });
+    rec.forEach(x => { for(let k = 0; k < TOTAL; k++){ const h = HOURS[Math.floor(k/SLOTS)], v = x.rec.timeline[h].do[k%SLOTS]; const id = idOf(v); if(id && !isWasteId(id)){ starts.push(k*SLOT_MIN); break; } } });
     const avgStart = starts.length ? Math.round(starts.reduce((a,b)=>a+b,0)/starts.length) : null;
     html.push(tile('하루 첫 공부 시작', avgStart !== null ? minToTime(avgStart) : '-', avgStart !== null ? `평균 · 가장 빨랐던 날 ${minToTime(Math.min(...starts))}` : ''));
 
@@ -2864,7 +2877,7 @@ input.td-add:focus{border-bottom-style:solid}
     ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
     const pad = 84, X = pad, R = W - pad; let y = story ? 200 : pad + 10;
     const d = fromIso(current); const T = tally(data); const total = studyMinutes(data);
-    const tasks = Object.entries(T.per).filter(([id, v]) => v.do > 0 && !id.startsWith('nottodo-')).sort((a,b) => b[1].do - a[1].do);
+    const tasks = Object.entries(T.per).filter(([id, v]) => v.do > 0 && !isWasteId(id)).sort((a,b) => b[1].do - a[1].do);
     ctx.textBaseline = 'alphabetic';
     // 날짜 · D-day
     ctx.fillStyle = MU; ctx.font = `600 ${story ? 36 : 30}px ${PF}`; ctx.textAlign = 'left';
@@ -3952,13 +3965,13 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     return runs;
   }
   function tbRecColor(rec, id){
-    if(id.startsWith('nottodo-')) return tbColor('waste');
+    if(isWasteId(id)) return tbColor('waste');
     if(rec.colors?.[id]) return rec.colors[id];
     const [key, i] = splitId(id); const text = (rec.lists?.[key]?.[i]?.text || '').trim();
     if(text && globalColors[text]) return globalColors[text];
     return defaultColor(id);
   }
-  function tbRecLabel(rec, id){ const [key, i] = splitId(id); const l = LISTS.find(x => x.key === key); return (rec.lists?.[key]?.[i]?.text || '').trim() || (l ? `${l.en} ${i+1}` : ''); }
+  function tbRecLabel(rec, id){ if(id === WASTE_ID) return '낭비'; const [key, i] = splitId(id); const l = LISTS.find(x => x.key === key); return (rec.lists?.[key]?.[i]?.text || '').trim() || (l ? `${l.en} ${i+1}` : ''); }
   // 플래너 통계에 적은 수치(수면시간·실제 집중시간·낭비시간)를 분으로. 없거나 5분 미만이면 null
   function tbRecNum(rec, f){ const v = parseHoursStr(rec?.stats?.[f]); if(v == null || v <= 0) return null; const r = Math.min(DAY_MIN, Math.round(v)); return Math.round(r/10)*10 ? r : null; }
   const tbOff = extra => !!(extra?.off || []).includes('sleep');
@@ -3975,7 +3988,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
   // (공부 = 플래너 Do · 낭비 = NOT TO DO ∪ 여기서 칠한 낭비 · 수면 = 이 행의 19시 전 수면 + 전날 행의 19시 이후 수면)
   function tbDayStats(key, rec, extra, prevExtra){
     let study = 0; const noRuns = [];
-    tbDoRuns(rec).forEach(r => { if(r.id.startsWith('nottodo-')) noRuns.push([r.s, r.e]); else study += r.e - r.s; });
+    tbDoRuns(rec).forEach(r => { if(isWasteId(r.id)) noRuns.push([r.s, r.e]); else study += r.e - r.s; });
     const sum = a => (a || []).reduce((t, [s, e]) => t + (e - s), 0);
     const rs = tbRecNum(rec, 'do'), rw = tbRecNum(rec, 'wasted'), rsl = tbRecNum(rec, 'sleep');
     return {study:rs != null ? rs : Math.round(study), waste:rw != null ? rw : tbUnionSum([...noRuns, ...(extra?.waste || [])]), sleep:rsl != null ? rsl : tbDayPart(extra?.sleep) + tbNightPart(prevExtra?.sleep), free:sum(extra?.free), fixed:fixedMinutes(key, rec), src:{study:rs != null, waste:rw != null, sleep:rsl != null}};
@@ -4038,7 +4051,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     const fx = fixedSlotsFor(key, rec); if(fx) fixedRuns(fx).forEach(r => { blocks += `<i class="tb-b fx" style="left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(r.label)} ${minToTime(r.s)}~${minToTime(r.e)} · 고정 시간표">${(r.e - r.s) >= 50 ? escapeHtml(r.label) : ''}</i>`; });
     if(x.sl) x.sl.parts.forEach(q => { blocks += `<i class="tb-b lay auto" style="--c:${tbColor('sleep')};left:${tbPct(q.s)};width:${tbPctW(q.s, q.e)}" title="${escapeHtml(q.t)} · 자동 배치, 펜이나 지우개로 고칠 수 있어요"></i>`; });
     TB_LAYERS.forEach(l => (extra?.[l] || []).forEach(([s, e]) => { blocks += `<i class="tb-b lay" style="--c:${tbColor(l)};left:${tbPct(s)};width:${tbPctW(s, e)}" title="${TB_NAMES[l]} ${minToTime(s)}~${minToTime(e)}"></i>`; }));
-    if(rec) tbDoRuns(rec).forEach(r => { blocks += `<i class="tb-b do" style="--c:${tbRecColor(rec, r.id)};left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(tbRecLabel(rec, r.id))} ${minToTime(r.s)}~${minToTime(r.e)}${r.id.startsWith('nottodo-') ? ' · NOT TO DO' : ''} · 누르면 플래너로"></i>`; });
+    if(rec) tbDoRuns(rec).forEach(r => { blocks += `<i class="tb-b do" style="--c:${tbRecColor(rec, r.id)};left:${tbPct(r.s)};width:${tbPctW(r.s, r.e)}" title="${escapeHtml(tbRecLabel(rec, r.id))} ${minToTime(r.s)}~${minToTime(r.e)}${r.id === WASTE_ID ? '' : isWasteId(r.id) ? ' · NOT TO DO (낭비)' : ''} · 누르면 플래너로"></i>`; });
     if(rec && Array.isArray(rec.labels)) rec.labels.forEach((L, i) => { if(L.side !== 'do') return; blocks += `<button type="button" class="tb-lab${(L.e - L.s) < 50 ? ' tiny' : ''}" data-i="${i}" style="left:${tbPct(L.s)};width:${tbPctW(L.s, L.e)}" title="[ ${escapeHtml(L.text)} ] ${minToTime(L.s)}~${minToTime(L.e)} · 누르면 수정"><span class="br">[</span><span class="tx">${escapeHtml(L.text)}</span><span class="br">]</span></button>`; });
     const ticks = [0, 1, 2, 3, 4].map(i => `<s style="left:${10 + i*20}%"></s>`).join('');
     return `<div class="${cls}" data-date="${key}">
@@ -4076,7 +4089,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     const nRec = f => past.filter(x => x.st.src?.[f]).length;
     $('#tbKpis').innerHTML = tbKpi('공부', fmt(study), recDays ? `공부한 ${recDays}일 · 하루 ${fmt(Math.round(study/recDays/10)*10)}${nRec('study') ? ` · 통계값 ${nRec('study')}일` : ''}` : '플래너 Do에 칠하거나 통계에 적은 시간')
       + tbKpi('수면 평균', sleepAvg ? fmt(sleepAvg) : '-', sl.length ? `${sl.length}일 기준${nRec('sleep') ? ` · 통계값 ${nRec('sleep')}일` : ''}` : '플래너 통계의 수면시간이 자동으로 들어와요')
-      + tbKpi('낭비', fmt(waste), past.length ? `지난 ${past.length}일 평균 ${fmt(Math.round(waste/past.length))} · ${nRec('waste') === past.length ? '통계에 적은 값' : nRec('waste') ? `통계값 ${nRec('waste')}일 · 나머지는 NOT TO DO·칠한 낭비` : 'NOT TO DO·칠한 낭비'}` : '')
+      + tbKpi('낭비', fmt(waste), past.length ? `지난 ${past.length}일 평균 ${fmt(Math.round(waste/past.length))} · ${nRec('waste') === past.length ? '통계에 적은 값' : nRec('waste') ? `통계값 ${nRec('waste')}일 · 나머지는 칠한 낭비` : '플래너·여기서 칠한 낭비'}` : '')
       + tbKpi('휴식·개인', fmt(free), free ? `지난 ${past.length}일 평균 ${fmt(Math.round(free/past.length))}` : '휴식·개인 펜으로 칠한 시간');
     const edges = past.map(x => tbEdgesOf(x, days[days.indexOf(x) - 1] || tbPrv)); const nAss = edges.filter(e => e.assumed).length; const assT = nAss ? ` · 기상을 가정한 ${nAss}일 제외` : '';
     const beds = edges.map(e => e.bed).filter(v => v != null), wakes = edges.map(e => e.wake).filter(v => v != null);
@@ -4131,7 +4144,7 @@ Rules: 24-hour times; the day runs 04:00 → 03:59 next morning, so hours 00-03 
     if(b){ tbPen = b.dataset.pen; $$('#tbTools .tb-pen').forEach(x => x.setAttribute('aria-pressed', x.dataset.pen === tbPen)); $('#tbBody').classList.toggle('painting', tbPen !== 'none'); tbCloseLabel(); if(tbPen !== 'none' && tbPen !== 'text') toast(`${TB_NAMES[tbPen]} 펜 · 칸을 드래그해 칠해요`); else if(tbPen === 'text') toast('글자 펜 · 시간대를 드래그하면 [ 글자 ]를 넣어요'); }
     if(sw && !sw.closest('.tb-leg')){ const inp = $('#tbColorInp'); inp.dataset.col = sw.dataset.col; inp.value = tbColor(sw.dataset.col); inp.click(); }
   });
-  $('#tbColorInp').addEventListener('change', e => { const col = e.target.dataset.col; if(!TB_LAYERS.includes(col)) return; tbset.colors[col] = e.target.value.toLowerCase(); saveTbset(); renderTblock(); toast(`${TB_NAMES[col]} 색을 바꿨어요`); });
+  $('#tbColorInp').addEventListener('change', e => { const col = e.target.dataset.col; if(!TB_LAYERS.includes(col)) return; tbset.colors[col] = e.target.value.toLowerCase(); saveTbset(); renderTblock(); if(col === 'waste') refreshColors(); toast(`${TB_NAMES[col]} 색을 바꿨어요`); });
   $('#tbColReset').onclick = () => { tbset = normTbset(null); saveTbset(); renderTblock(); toast('기본 색으로 돌아왔어요'); };
   // 칠하기 (드래그)
   const tbMinAt = (tl, x) => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(DAY_MIN, Math.round((x - r.left) / r.width * DAY_MIN / 10) * 10)); };
