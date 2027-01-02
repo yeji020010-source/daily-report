@@ -274,6 +274,8 @@ nav button[aria-current="page"]{background:var(--soft); font-weight:600}
   background:color-mix(in srgb, var(--card) 80%, transparent);
 }
 .tlb:hover{background:var(--soft)}
+.tlb.sl{background:color-mix(in srgb, var(--text) 7%, transparent); border-radius:0}   /* [ 수면 ]으로 읽힌 구간: 아주 연한 먹색 */
+.tlb.sl:hover{background:color-mix(in srgb, var(--text) 12%, transparent)}
 .tlb.wn, .tlb.wn:hover{background:transparent; color:#202020; justify-content:center; pointer-events:none}   /* 낭비 칸 위 글자: [ ] 없이 */
 .tlb.wn .tx{flex:none; max-width:100%; pointer-events:auto; font-weight:700}
 .tb-lab.wn{pointer-events:none; justify-content:center; color:#202020}
@@ -2228,10 +2230,11 @@ input.td-add:focus{border-bottom-style:solid}
         const rs = r*60, segS = Math.max(L.s, rs), segE = Math.min(L.e, rs+60);
         const c0 = cellAt(L.side, r*SLOTS), cN = cellAt(L.side, r*SLOTS + SLOTS - 1); if(!c0 || !cN) continue;
         const rowW = cN.offsetLeft + cN.offsetWidth - c0.offsetLeft;
-        const el = document.createElement('div'); el.className = 'tlb';
+        const slp = L.side === 'do' && TB_SLEEPY.test(L.text);   // 수면으로 집계되는 글자: 줄 사이가 끊기지 않게 칸 높이를 다 채운다
+        const el = document.createElement('div'); el.className = slp ? 'tlb sl' : 'tlb';
         el.style.left = (c0.offsetLeft + (segS-rs)/60*rowW) + 'px';
         el.style.width = Math.max(14, (segE-segS)/60*rowW) + 'px';
-        el.style.top = (c0.offsetTop + 2) + 'px'; el.style.height = (c0.offsetHeight - 5) + 'px';
+        el.style.top = (c0.offsetTop + (slp ? 0 : 2)) + 'px'; el.style.height = (c0.offsetHeight - (slp ? 0 : 5)) + 'px';
         const rowMid = Math.floor((rowFirst + rowLast)/2);
         el.innerHTML = `<span class="bk">${r===rowFirst && !ct.from ? '[' : ''}</span><span class="tx">${r===rowMid ? escapeHtml(L.text) : ''}</span><span class="bk">${r===rowLast && !ct.to ? ']' : ''}</span>`;
         el.title = `[ ${L.text} ] ${minToTime(L.s)}~${minToTime(L.e)}${ct.from ? ' · 전날에서 이어짐' : ''}${ct.to ? ' · 다음 날로 이어짐' : ''} · 누르면 수정`;
@@ -3407,7 +3410,8 @@ input.td-add:focus{border-bottom-style:solid}
           const rs = r*60, s0 = Math.max(Lb.s, rs), e0 = Math.min(Lb.e, rs+60);
           const xa = x0 + (s0-rs)/60*6*cellW, xb = x0 + (e0-rs)/60*6*cellW, y = gridTop + r*rowH;
           if(Lb.w){ if(r === Math.floor((rFirst + rLast)/2)){ ctx.fillStyle = '#202020'; ctx.font = `bold 7.5px ${PF}`; ctx.fillText(fitText(ctx, Lb.text, xb-xa-4), (xa+xb)/2, y+rowH/2); } continue; }
-          ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(xa+.5, y+2, xb-xa-1, rowH-4);
+          if(Lb.side === 'do' && TB_SLEEPY.test(Lb.text)){ ctx.fillStyle = 'rgba(0,0,0,.07)'; ctx.fillRect(xa, y, xb-xa, rowH); }
+          else { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(xa+.5, y+2, xb-xa-1, rowH-4); }
           ctx.fillStyle = PC.text; ctx.font = `bold 9px ${PF}`;
           const pct = dateKey ? labelCont(dateKey, Lb) : {};
           if(r === rFirst && !pct.from) ctx.fillText('[', xa+3, y+rowH/2); if(r === rLast && !pct.to) ctx.fillText(']', xb-3, y+rowH/2);
